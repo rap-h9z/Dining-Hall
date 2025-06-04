@@ -2,13 +2,14 @@
 #define PANEL_H_INCLUDED
 #include <iostream>
 #include "reservation.h"
-#include"student.h"
+#include "student.h"
 using namespace std;
 class Panel
 {
     Student *_student;
+    Shoppingcart *_shoppingcart;
     public:
-    Panel(Student student):_student(&student){}
+    Panel(Student *student,Shoppingcart *cart);
     void action(int);
     void showmenu();
     void showStudentInfo();

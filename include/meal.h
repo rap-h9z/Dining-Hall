@@ -1,5 +1,5 @@
-#ifndef MEAL_H_INCLUDED
-#define MEAL_H_INCLUDED
+#ifndef MEAL_H
+#define MEAL_H
 #include <iostream>
 #include <string.h>
 #include <vector>

@@ -15,6 +15,7 @@ class Transaction
     TransactionE::TransactionType _type;
     TransactionE::TransactionStatus _status;
     time_t _createdAT;
+    
 
     public:
     Transaction(int tid=0,string trackcode=" ",float amount=0.00,TransactionE::TransactionType type=TransactionE::Transfer,TransactionE::TransactionStatus status=TransactionE::Pending,time_t careatedat=time(nullptr));

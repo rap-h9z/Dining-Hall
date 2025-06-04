@@ -44,13 +44,16 @@ class SessionManager:protected SessionBase
     void save_session() override;
     void login(string, string) override;
     void logout()override;
-    Student currentStudent();
-    Shoppingcart shoppingCart();
+    //setters
+    void setshoppingcart(Shoppingcart *shoppingcart){_shopping_cart=shoppingcart;}
+    void currentstudent(Student *currentstudent){_currentStudent=currentstudent;}
+    void setstudentid(int studentid){_studentID=studentid;}
+
     static SessionManager& instance();
 
     //getters
-    Student getcurrentstudent()const{return *_currentStudent;}
-    Shoppingcart getshoppingcart()const{return *_shopping_cart;}
+    Student *getcurrentstudent()const{return _currentStudent;}
+    Shoppingcart *getshoppingcart()const{return _shopping_cart;}
     int getstudentid()const{return _studentID;}
 
 };
@@ -70,9 +73,16 @@ class SessionManager:protected SessionBase
     void save_session()override;
     void login(string, string)override;
     void logout()override;
+    //setter
+    void setcurrentadmin(Admin *currentadmin){_currentAdmin=currentadmin;}
+    void setadminId(int adminid){_adminID=adminid;}
+    //getter
     int getadminid()const{return _adminID;}
-    Admin currentAdmin();
+    Admin *currentAdmin()const{return _currentAdmin;}
+    
     static SessionManager& instance();
+    static bool sign_in();
+    static bool IsThereAanyAadmin();
 };
 }
 #endif

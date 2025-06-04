@@ -1,4 +1,6 @@
 #include <iostream>
+#include <fstream>
+#include <filesystem>
 using namespace std;
 #include "include/student.h"
 #include "include/reservation.h"
@@ -11,6 +13,11 @@ using namespace std;
 #include "include/shoppingcart.h"
 #include "include/transaction.h"
 #include "include/session.h"
+#include "bcrypt/BCrypt.hpp"
+#include "include/json.hpp"
+#include "include/adminpanel.h"
+#include "include/configpath.h"
+using json=nlohmann::json;
 
 //user
 User::User(int userid,string name,string lastname,string hashedpass)
@@ -27,8 +34,10 @@ void User::print()const
 }
 void User::getType()
 {}
-//student
+void setPassword(string password){}
+bool checkPassword(string password){}
 
+//student
 Student:: Student(int userid,string name,string lastname,string hashedpass,string studentid,string email,string phone,float balance,bool active)
 :User(userid,name,lastname,hashedpass)
 {
@@ -52,24 +61,14 @@ void Student::print()const
 
 void Student::reserve_meal(Meal food)
 {
-    Reservation new_reserve;
-    food.print();
-    if (_balance>=food.getprice())
-    {
-        new_reserve.setmeal(food);
-        //new_reserve.setdininghall();
-        //new_reserve.setcareatedat();
-        //new_reserve.setreserveid();
-        new_reserve.setrstatus(Success);
 
-        _balance-=food.getprice();
-        _reserves.push_back(new_reserve);
-        cout<<"\nReservation was successful."<<"\nYour reservation ID: "<<new_reserve.getreserveid();
-        
-    }
-    else
-        cout<<"\nNot enough credit!";
-    
+        Reservation reserve;
+        reserve.setmeal(food);
+       //reserve.setdininghall();
+        reserve.setreserveid(rand() % 1000000);
+        reserve.setrstatus(Success);
+        reserve.setcareatedat(time(nullptr));
+
 }
 bool Student:: cancel_reservation(Reservation reserve)
 {
@@ -170,6 +169,10 @@ void DiningHall::print()const
 }
 
 //panel
+Panel::Panel(Student* student, Shoppingcart* cart) {
+    _student = student;
+    _shoppingcart = cart;
+}
 void Panel::action(int act)
 {
     switch (act)
@@ -229,17 +232,43 @@ void Panel::viewReservations()
         reservations[i].print();}
 
 }
-//void Panel::addToShoppingCart(){}
-//void Panel::confirmShoppingCart(){}
-//void Panel::removeShoppingCartItem(){}
+void Panel::addToShoppingCart()
+{}
+void Panel::confirmShoppingCart()
+{
+    _shoppingcart->confirm(*_student);
+}
+void Panel::removeShoppingCartItem()
+{
+    int ID;
+    cout<<"Enter the reservation ID :";
+    cin>>ID;
+    _shoppingcart->removereservation(ID);
+     cout<<"Successfully Removed";
+}
 void Panel::increaseBalance()
 {float amount;
     cout<<"Enter the deposit amount: ";
     cin>>amount;
     _student->setbalance(_student->getbalance()+amount);
+    cout<<"your balance increased succesfully"<<"\nBalance:"<<_student->getbalance();
 }
 //void Panel::viewRecentTransactions(){}
-//void Panel::cancelReservation(int){}
+void Panel::cancelReservation(int id)
+{ 
+    vector<Reservation> reserves = _student->getreserves();
+    for (unsigned long i = 0; i < reserves.size(); ++i) {
+        if (reserves[i].getreserveid() ==id) {
+            if (_student->cancel_reservation(reserves[i])) {
+                cout << "Reservation cancelled successfully.";
+            } else {
+                cout << "Failed to cancel reservation.";
+            }
+            return;
+        }
+    }
+    cout << "Reservation not found.";
+}
 void Panel::exit(){exit();}
 
 //storage
@@ -248,7 +277,47 @@ Storage& Storage::instance()
     static Storage _storage;
     return _storage;
 }
+void addmeal(Meal);
+void adddininghall(DiningHall);
+void removemeal(int);
+void removedininghall(int);
+void mealactivation(int,bool);
+vector<Meal>::iterator findMeal(int);
+vector<DiningHall>::iterator findDiningHall(int);
+
 //shoppintcart
+Transaction Shoppingcart::confirm(Student &student)
+{
+    float totalamount=0.00;
+   if(_reservations.empty())
+      __throw_runtime_error("Your shopping cart is empty");
+    else{  
+    student.setreserves(_reservations);
+    for(int i=0;i<_reservations.size();++i)
+    {
+        if(_reservations[i].getrstatus()==Not_Paid)
+            totalamount+=_reservations[i].getmeal().getprice();
+    }
+    if(totalamount<=student.getbalance())
+        student.setbalance(student.getbalance()-totalamount);
+    else
+        __throw_runtime_error("Not enough balance!\nplease add credit to your account first.");
+    }
+    Transaction t(
+        rand() % 1000000,                         
+        "TRK" + to_string(rand() % 10000000),
+        totalamount,
+        TransactionE::TransactionType::Payment,
+        TransactionE::TransactionStatus::Completed,
+        time(nullptr)
+    );
+
+    clear();
+
+    cout << "Shopping cart confirmed.";
+    return t;
+
+}
 void Shoppingcart::addreservation(Reservation reservation)
 {
     _reservations.push_back(reservation);
@@ -260,7 +329,6 @@ void Shoppingcart::removereservation(int ID)
     for (unsigned long i=0; i < _reservations.size(); i++)
         if (_reservations[i].getreserveid()==ID){
             _reservations.erase(_reservations.begin()+i);
-            cout<<"Successfully Removed";
             break;
         }
 }
@@ -290,7 +358,8 @@ Transaction::Transaction(int tid,string trackcode,float amount,TransactionE::Tra
 
 //Studentsession
 StudentSession::SessionManager::SessionManager()
-{_currentStudent = nullptr;
+{
+    _currentStudent = nullptr;
     _shopping_cart = nullptr;
     _studentID = 0;
 }
@@ -299,36 +368,45 @@ StudentSession::SessionManager& StudentSession::SessionManager::instance() {
     static SessionManager _studentmanager;
     return _studentmanager;
 }
-//void StudentSession::SessionManager::load_session(){}
-//void StudentSession::SessionManager::save_session(){}
-//void StudentSession::SessionManager::login(string, string){}
-//void StudentSession::SessionManager::logout(){}
-Student StudentSession::SessionManager::currentStudent()
+void StudentSession::SessionManager::load_session(){}
+void StudentSession::SessionManager::save_session()
 {
-    return *_currentStudent;
 }
-Shoppingcart StudentSession::SessionManager::shoppingCart()
-{
-    return *_shopping_cart;
-}
-
+void StudentSession::SessionManager::login(string studentid, string pass){}
+void StudentSession::SessionManager::logout(){}
 //AdminSession
 AdminSession::SessionManager::SessionManager()
 {
     _currentAdmin=nullptr;
     _adminID=0;
 }
-//void AdminSession::SessionManager::load_session(){}
-//void AdminSession::SessionManager::save_session(){}
-//void AdminSession::SessionManager::login(string, string){}
-//void AdminSession::SessionManager::logout(){}
-Admin AdminSession::SessionManager::currentAdmin()
-{
-    return *_currentAdmin;
-}
+void AdminSession::SessionManager::load_session(){}
+void AdminSession::SessionManager::save_session(){}
+void AdminSession::SessionManager::login(string, string){}
+void AdminSession::SessionManager::logout(){}
+bool AdminSession::SessionManager::sign_in(){}
+bool AdminSession::SessionManager::IsThereAanyAadmin(){}
 AdminSession::SessionManager& AdminSession::SessionManager::instance() {
     static SessionManager _adminmanager;
     return _adminmanager;
 }
+//adminpanel
+void AdminPanel::chooseCsvFile(fs::path path){}
+void AdminPanel::displayAllMeals(){}
+void AdminPanel::displayAllDininigHalls(){}
+void AdminPanel::addNewMealIntractive(){}
+void AdminPanel::addNewDiningHallIntractive(){}
+void AdminPanel::removeMeal(int){}
+void AdminPanel::mealAcitvation(int, bool){}
+void AdminPanel::removeDiningHall(int){}
+void AdminPanel::showMenu(){}
+void AdminPanel::action(int){}
 
+//ConfigPaths
+ConfigPaths &ConfigPaths::instance()
+{
+    static ConfigPaths instance;
+    return instance;
+}
+fs::path ConfigPaths::j_reservations(Student* = nullptr){}
 

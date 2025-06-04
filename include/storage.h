@@ -15,5 +15,13 @@ class Storage
    Storage(const Storage &)=delete;
    Storage &operator=(const Storage &)=delete;
    static Storage& instance();
+   
+   void addmeal(Meal);
+   void adddininghall(DiningHall);
+   void removemeal(int);
+   void removedininghall(int);
+   void mealactivation(int,bool);
+   vector<Meal>::iterator findMeal(int);
+   vector<DiningHall>::iterator findDiningHall(int);
 };
 #endif

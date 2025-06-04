@@ -16,6 +16,7 @@ class Student:public User
     float _balance;
     bool _is_active;
     vector<Reservation> _reserves;
+    
     public:
     Student(int userid=000000,string name=" ",string lastname=" ",string hashedpass=" ",string studentid=" ",string email=" ",string phone=" ",float balance=0.00,bool active=false);
     void print()const;
@@ -61,6 +62,8 @@ class Student:public User
     string getphone()const{return _phone;}
     float getbalance()const{return _balance;}
     bool getactive()const{return _is_active;}
-    vector<Reservation> getreserves()const{return _reserves;}
+    vector<Reservation>& getreserves() { return _reserves; }           
+    const vector<Reservation>& getreserves() const { return _reserves;}
+
 };
 #endif

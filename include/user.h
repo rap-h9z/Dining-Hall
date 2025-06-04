@@ -33,5 +33,8 @@ class User
     string getlastname()const{return _last_name;}
     string gethashedpass()const{return _hashedpassword;}
 
+    void setPassword(string password);
+    bool checkPassword(string password);
+
 };
 #endif
