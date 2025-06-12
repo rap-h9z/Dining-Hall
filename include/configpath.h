@@ -1,13 +1,14 @@
 #ifndef CONFIG_PATH_H_INCLUDED
 #define CONFIG_PATH_H_INCLUDED
 #include<iostream>
-#include"filesystem"
+#include "filesystem"
 #include"student.h"
 using namespace std;
 namespace fs=std::filesystem;
 
 class ConfigPaths
 {
+    fs::path base_path;
     fs::path d_config;
     fs::path c_students;
     fs::path d_foodservice;
@@ -23,7 +24,10 @@ class ConfigPaths
     fs::path l_admins_log_file;
     fs::path d_logs;
     fs::path t_student_transactions;
+    ConfigPaths();
     public:
+
+    fs::path getc_student()const{return c_students;}
     static ConfigPaths& instance();
     fs::path j_reservations(Student* = nullptr);
 };

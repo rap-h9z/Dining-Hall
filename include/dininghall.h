@@ -11,7 +11,7 @@ class DiningHall
     string _address;
     int _capacity;
     public:
-    DiningHall();
+    DiningHall(string name=" ",string add=" ",int capacity=200,int hallid=1);
     void print()const;
 
     //setters()

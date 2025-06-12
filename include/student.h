@@ -6,7 +6,9 @@
 #include"user.h"
 #include "meal.h"
 #include "reservation.h"
+#include "json.hpp"
 using namespace std;
+using json = nlohmann::json;
 
 class Student:public User
 {
@@ -66,4 +68,37 @@ class Student:public User
     const vector<Reservation>& getreserves() const { return _reserves;}
 
 };
+
+namespace nlohmann
+{
+    template <>
+    struct adl_serializer<Student>
+    {
+        static void to_json(json& j, const Student& s)
+        {
+            j = json{{"user_id", s.getuserid()},
+                     {"name", s.getname()},
+                     {"last_name", s.getlastname()},
+                     {"hashed_password", s.gethashedpass()},
+                     {"student_id", s.getstudentid()},
+                     {"email", s.getemail()},
+                     {"phone", s.getphone()},
+                     {"balance", s.getbalance()},
+                     {"is_active", s.getactive()}};
+        }
+
+        static void from_json(const json& j, Student& s)
+        {
+            s.setuserid(j.at("user_id").get<int>());
+            s.setname(j.at("name").get<string>());
+            s.setlastname(j.at("last_name").get<string>());
+            s.sethashedpass(j.at("hashed_password").get<string>());
+            s.setstudentid(j.at("student_id").get<string>());
+            s.setemail(j.at("email").get<string>());
+            s.setphone(j.at("phone").get<string>());
+            s.setbalance(j.at("balance").get<float>());
+            s.setactive(j.at("is_active").get<bool>());
+        }
+    };
+}
 #endif

@@ -8,8 +8,8 @@ class Storage
 {
    int _mealIDcounter;
    int _dininghallIDcounter;
-   vector<Meal> allmeals;
-   vector<DiningHall> alldininghalls;
+   vector<Meal>allmeals;
+   vector<DiningHall>alldininghalls;
    Storage(): _mealIDcounter(0), _dininghallIDcounter(0) {}
    public:
    Storage(const Storage &)=delete;
@@ -21,7 +21,11 @@ class Storage
    void removemeal(int);
    void removedininghall(int);
    void mealactivation(int,bool);
-   vector<Meal>::iterator findMeal(int);
+   vector<Meal>::iterator findMeal(int mealid);
    vector<DiningHall>::iterator findDiningHall(int);
+
+   const vector<Meal>& getallmeals() const {return allmeals;}
+   vector<Meal>& getallmeals() {return allmeals;}
+
 };
 #endif

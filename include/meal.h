@@ -16,7 +16,7 @@ class Meal
     bool _is_active;
     ReserveDay _reserveday;
     public:
-    Meal();
+    Meal(string name=" ",MealT mealtype=Lunch,float price=0.00,int mealid=0,bool isactive=false,ReserveDay reserveday=Saturday);
     void print()const;
     void update_price(float new_price);
     void add_side_item(string item);
@@ -36,6 +36,7 @@ class Meal
     void setmealtype(MealT mealtype){_meal_type=mealtype;}
     void setsideitems(vector<string> sideitem){_side_items=sideitem;}
     void setreserveday(ReserveDay reserveday){_reserveday=reserveday;}
+    void setisactive(bool isactive){_is_active=isactive;}
 
     //getters()
     int getmealid()const{return _meal_id;}
@@ -44,5 +45,6 @@ class Meal
     MealT getmealtype()const{return _meal_type;}
     vector<string> getsideitems()const{return _side_items;}
     ReserveDay getreserveday()const{return _reserveday;}
+    bool getisactive()const{return _is_active;}
 };
 #endif

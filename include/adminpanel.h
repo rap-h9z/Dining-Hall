@@ -1,7 +1,7 @@
 #ifndef ADMIN_PANEL_H_INCLUDED
 #define ADMIN_PANEL_H_INCLUDED
 #include<iostream>
-#include "filesystem"
+#include <filesystem>
 using namespace std;
 namespace fs=std::filesystem;
 class AdminPanel
@@ -9,7 +9,7 @@ class AdminPanel
     public:
     void chooseCsvFile(fs::path);
     void displayAllMeals();
-    void displayAllDininigHalls();
+    void displayAllDiningHalls();
     void addNewMealIntractive();
     void addNewDiningHallIntractive();
     void removeMeal(int);

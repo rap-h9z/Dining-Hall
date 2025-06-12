@@ -4,7 +4,10 @@
 #include "reservation.h"
 #include  "transaction.h"
 #include "student.h"
+#include "json.hpp"
 using namespace std;
+using json = nlohmann::json;
+
 class Shoppingcart
 {
     vector<Reservation> _reservations;
@@ -15,6 +18,22 @@ class Shoppingcart
     void removereservation(int ID);
     void viewshoppingcartitems();
     void clear();
+    void setreservations(const vector<Reservation>& reservations) { _reservations = reservations;}
     vector<Reservation> getreservations()const{return _reservations;}
 };
+
+namespace nlohmann {
+    template <>
+    struct adl_serializer<Shoppingcart> {
+        static void to_json(json& j, const Shoppingcart& cart) {
+            j = json{{"reservations", cart.getreservations()}};
+        }
+
+        static void from_json(const json& j, Shoppingcart& cart) {
+            vector<Reservation> temp;
+            j.at("reservations").get_to(temp);
+            cart.setreservations(temp);
+        }
+    };
+}
 #endif

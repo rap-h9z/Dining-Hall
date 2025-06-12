@@ -3,6 +3,7 @@
 #include <iostream>
 #include "reservation.h"
 #include "student.h"
+#include "shoppingcart.h"
 using namespace std;
 class Panel
 {
