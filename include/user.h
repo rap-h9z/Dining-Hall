@@ -2,6 +2,7 @@
 #define USER_H_INCLUDED
 #include<iostream>
 #include<string.h>
+#include "json.hpp"
 using namespace std;
 class User
 {
@@ -37,4 +38,25 @@ class User
     bool checkPassword(string password);
 
 };
+namespace nlohmann
+{
+    template<>
+    struct adl_serializer<User> 
+    {
+        static void to_json(json& j, const User& user) {
+            j = json{{"user_id", user.getuserid()},
+                     {"name", user.getname()},
+                     {"last_name", user.getlastname()},
+                     {"hashed_password", user.gethashedpass()}};
+        }
+
+        static void from_json(const json& j, User& user) {
+            user.setuserid(j.at("user_id").get<int>());
+            user.setname(j.at("name").get<string>());
+            user.setlastname(j.at("last_name").get<string>());
+            user.sethashedpass(j.at("hashed_password").get<string>());
+        }
+    };
+
+}
 #endif

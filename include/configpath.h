@@ -8,27 +8,25 @@ namespace fs=std::filesystem;
 
 class ConfigPaths
 {
-    fs::path base_path;
-    fs::path d_config;
-    fs::path c_students;
-    fs::path d_foodservice;
-    fs::path d_sessions;
-    fs::path j_admin_config;
-    fs::path j_ConfigPaths;
+    fs::path Config;
+    fs::path Json;
+    fs::path Txt;
+    fs::path Csv;
+    fs::path j_student;
     fs::path j_meals;
     fs::path j_dininghalls;
-    fs::path d_student_sessions;
-    fs::path d_admin_sessions;
-    fs::path j_foodservice_ids;
-    fs::path l_students_log_file;
-    fs::path l_admins_log_file;
-    fs::path d_logs;
-    fs::path t_student_transactions;
+    fs::path j_admin;
+    fs::path t_log;
+    fs::path log_students;
+    fs::path log_admin;
     ConfigPaths();
     public:
 
-    fs::path getc_student()const{return c_students;}
+    fs::path getc_student()const{return Csv;}
     static ConfigPaths& instance();
     fs::path j_reservations(Student* = nullptr);
+    fs::path j_transactions(Student* = nullptr);
+    fs::path j_shoppingcart(Student* = nullptr);
+    fs::path adminpath(Admin* =nullptr);
 };
 #endif

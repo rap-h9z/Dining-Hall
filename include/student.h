@@ -76,11 +76,8 @@ namespace nlohmann
     {
         static void to_json(json& j, const Student& s)
         {
-            j = json{{"user_id", s.getuserid()},
-                     {"name", s.getname()},
-                     {"last_name", s.getlastname()},
-                     {"hashed_password", s.gethashedpass()},
-                     {"student_id", s.getstudentid()},
+            adl_serializer<User>::to_json(j, static_cast<const User&>(s));
+            j = json{{"student_id", s.getstudentid()},
                      {"email", s.getemail()},
                      {"phone", s.getphone()},
                      {"balance", s.getbalance()},
@@ -89,10 +86,7 @@ namespace nlohmann
 
         static void from_json(const json& j, Student& s)
         {
-            s.setuserid(j.at("user_id").get<int>());
-            s.setname(j.at("name").get<string>());
-            s.setlastname(j.at("last_name").get<string>());
-            s.sethashedpass(j.at("hashed_password").get<string>());
+            adl_serializer<User>::from_json(j, static_cast<User&>(s));
             s.setstudentid(j.at("student_id").get<string>());
             s.setemail(j.at("email").get<string>());
             s.setphone(j.at("phone").get<string>());

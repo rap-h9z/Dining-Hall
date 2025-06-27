@@ -64,7 +64,7 @@ class SessionManager:protected SessionBase
 {
     Admin *_currentAdmin;
     int _adminID;
-    SessionManager();
+    SessionManager(Admin *currentadmin=nullptr,int adminid=0);
     SessionManager(const SessionManager&) = delete;
     SessionManager& operator=(const SessionManager&) = delete;
 
@@ -78,7 +78,7 @@ class SessionManager:protected SessionBase
     void setadminId(int adminid){_adminID=adminid;}
     //getter
     int getadminid()const{return _adminID;}
-    Admin *currentAdmin()const{return _currentAdmin;}
+    Admin *getcurrentAdmin()const{return _currentAdmin;}
     
     static SessionManager& instance();
     static bool sign_in();

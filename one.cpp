@@ -116,6 +116,8 @@ void Student::getType()
 }
 
 //admin
+Admin::Admin(User user):User(user){}
+
 void Admin::print()const
 {
     cout<<"\n---Admin Info---";
@@ -480,36 +482,69 @@ StudentSession::SessionManager& StudentSession::SessionManager::instance() {
 }
 void StudentSession::SessionManager::load_session()
 {
+    fs::path path= ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
+    json j;
+    if(!fs::exists(path))
+       cout<<"File not exist!";
+    ifstream readstu (path);
+    if(!readstu.is_open())
+       cout<<"\nFailed to open the file";
+    _currentStudent=new Student(j.at("student").get<Student>());
+    readstu.close();
+
     fs::path path= ConfigPaths::instance().j_reservations(_currentStudent);
     json j;
     if(!fs::exists(path))
        cout<<"File not exist!";
-    
-    ifstream read (path);
-    if(!read.is_open())
+    ifstream readreserves (path);
+    if(!readreserves.is_open())
        cout<<"\nFailed to open the file";
-     
-    _currentStudent=new Student(j.at("student").get<Student>());
-    _currentStudent->setreserves(j.at("reservation").get<Reservation>());
+    _currentStudent->setreserves(j.at("reservation").get<vector<Reservation>>());
+    readreserves.close();
+
+    fs::path path= ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    json j;
+    if(!fs::exists(path))
+       cout<<"File not exist!";
+    ifstream readcart(path);
+    if(!readcart.is_open())
+       cout<<"\nFailed to open the file";
     _shopping_cart=new Shoppingcart(j.at("shoppingcart").get<Shoppingcart>());
-    
-    read.close();
+    readcart.close();
+
     cout<<"\nWelcome "<<_currentStudent->getname()<<"🤩";
 }
 void StudentSession::SessionManager::save_session()
 {
-    fs::path session_path = ConfigPaths::instance().j_reservations(_currentStudent);
+    fs::path session_path = ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
     json j;
-    ofstream file(session_path);
-    if (!file.is_open())
+    ofstream writestu(session_path);
+    if (!writestu.is_open())
         cout<<"\nFailed to open the file";
 
     j["student"]=*_currentStudent;
+    writestu<< j.dump(4);
+    writestu.close();
+
+    fs::path session_path = ConfigPaths::instance().j_reservations(_currentStudent);
+    json j;
+    ofstream writereserves(session_path);
+    if (!writereserves.is_open())
+        cout<<"\nFailed to open the file";
+
     j["reservation"]=_currentStudent->getreserves();
+    writereserves<< j.dump(4);
+    writereserves.close();
+    
+    fs::path session_path = ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    json j;
+    ofstream writecart(session_path);
+    if (!writecart.is_open())
+        cout<<"\nFailed to open the file";
     j["shoppingcart"] = *_shopping_cart;
 
-    file << j.dump(4);
-    file.close();
+    writecart << j.dump(4);
+    writecart.close();
 
 }
 void StudentSession::SessionManager::login(string studentid, string pass)
@@ -559,28 +594,196 @@ void StudentSession::SessionManager::login(string studentid, string pass)
         }
         file.close();
     }
-    throw runtime_error("Student ID not found!");
+    throw runtime_error("\nStudent ID not found!");
 }
 
-void StudentSession::SessionManager::logout(){}
-//AdminSession
-AdminSession::SessionManager::SessionManager()
+void StudentSession::SessionManager::logout()
 {
-    _currentAdmin=nullptr;
-    _adminID=0;
+    fs::path logoutpath=ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
+    json j;
+
+    if(fs::exists(logoutpath))
+        fs::remove(logoutpath);
+    ofstream upstu(logoutpath);
+    if(!upstu.is_open())
+        cout<<"\nUnable to open the file for logging out.";
+    j["student"]= *_currentStudent;
+    upstu<<j.dump(4);
+    upstu.close();
+
+    fs::path logoutpath=ConfigPaths::instance().j_reservations(_currentStudent);
+    json j;
+
+    if(fs::exists(logoutpath))
+        fs::remove(logoutpath);
+    ofstream upreserves(logoutpath);
+    if(!upreserves.is_open())
+        cout<<"\nUnable to open the file for logging out.";
+    j["reservation"]=_currentStudent->getreserves();
+    upreserves<<j.dump(4);
+    upreserves.close();
+
+    fs::path logoutpath=ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    json j;
+
+    if(fs::exists(logoutpath))
+        fs::remove(logoutpath);
+    ofstream upcart(logoutpath);
+    if(!upcart.is_open())
+        cout<<"\nUnable to open the file for logging out.";
+    j["shoppingcart"]=*_shopping_cart;
+    upcart<<j.dump(4);
+    upcart.close();
+
+    delete _currentStudent;
+    _currentStudent=nullptr;
+    delete _shopping_cart;
+    _shopping_cart=nullptr;
+
+    cout<<"\nBye👋🏻.comeback soon.";
 }
-void AdminSession::SessionManager::load_session(){}
-void AdminSession::SessionManager::save_session(){}
-void AdminSession::SessionManager::login(string, string){}
-void AdminSession::SessionManager::logout(){}
-bool AdminSession::SessionManager::sign_in(){}
-bool AdminSession::SessionManager::IsThereAanyAadmin(){}
+//AdminSession
+AdminSession::SessionManager::SessionManager(Admin *currentadmin,int adminid)
+{
+    _currentAdmin=currentadmin;
+    _adminID=adminid;
+}
+void AdminSession::SessionManager::load_session()
+{
+    fs::path adminload=ConfigPaths::instance().adminpath(nullptr)/(_adminID+".json");
+    ifstream load (adminload);
+    if (!load.is_open())
+        return;
+
+    json j;
+    load>>j;
+    load.close();  
+    
+    _currentAdmin=new Admin(j["Admin"]);
+    _createdat = j["created_at"];
+    _lasttimeLogin = j["last_login"];
+    _status = Authenticated;
+}
+void AdminSession::SessionManager::save_session()
+{
+    if(_currentAdmin==nullptr){
+        cout<<"No admin to save.";
+        return;}
+    json j;
+    j["Admin"]=*_currentAdmin;
+    j["created_at"]=_createdat;
+    j["last_login"]=_lasttimeLogin;
+
+    fs::path saveadmin=ConfigPaths::instance().adminpath(nullptr)/(getadminid()+".json");
+    ofstream file(saveadmin);
+    if (!file.is_open()){
+        cout<<"Unable to open file.";
+        return;
+    }
+    file<<j.dump(4);
+    file.close();
+}
+void AdminSession::SessionManager::login(string userid, string pass)
+{
+    fs::path loginadmin=ConfigPaths::instance().adminpath(nullptr)/(userid+".json");
+    if(fs::exists(loginadmin)){
+        cout<<"Admin not found!";
+        return;}
+    ifstream login (loginadmin);
+    if(!login.is_open())
+    {
+        cout<<"Failed to open Admin file";
+        return;
+    }    
+
+    json j;
+    login>>j;
+    login.close();
+
+    User temp;
+    j["admin"].get_to(temp);
+
+    if(!temp.checkPassword(pass))
+        __throw_runtime_error("Incorrect password!");
+    
+    _adminID=temp.getuserid();
+    _currentAdmin=new Admin(temp); 
+    _createdat=j["created_at"];
+    _lasttimeLogin=time(nullptr);
+    _status=Authenticated;
+    
+    save_session();
+    cout<<"Welcome"<<_currentAdmin->getname()<<"(admin 👩🏻‍💻)";
+
+}
+void AdminSession::SessionManager::logout()
+{
+    fs::path outadmin =ConfigPaths::instance().adminpath(nullptr)/(getadminid()+".json");
+    if(fs::exists(outadmin))
+       fs::remove(outadmin);
+
+    ofstream upadmin(outadmin);
+    if(!upadmin.is_open())
+       cout<<"Unable to open the file for logout";
+    
+    json j;   
+    j["Admin"]=*_currentAdmin;
+    j["created_at"]=_createdat;
+    j["las_login"]=_lasttimeLogin;
+    
+    cout<<"\nBye.Come back soon.👋🏻😃";      
+}
+bool AdminSession::SessionManager::sign_in()
+{
+    string name,lastname,pass;
+    int id;
+    User newuser;
+
+    if (IsThereAanyAadmin()){
+        cout<<"Already an Admin exists.";
+        return false;
+    }
+    cout<<"\n Sign in as an Admin:";
+    cout<<"name: ";
+    cin.ignore();
+    getline(cin,name);
+    newuser.setname(name);
+
+    cout<<"\nlastname: ";
+    cin.ignore();
+    getline(cin,lastname);
+    newuser.setlastname(lastname);
+
+    cout<<"\nPassword: (enter at least 8character letters and sings included.)";
+    cin.ignore();
+    getline(cin,pass);
+    newuser.setPassword(pass);
+    cout<<"Id: ";
+    cin>>id;
+    cin.ignore();
+    newuser.setuserid(id);
+
+   SessionManager::instance()._currentAdmin=new Admin(newuser);
+   SessionManager::instance()._adminID=id;
+   SessionManager::instance()._lasttimeLogin=time(nullptr);
+   SessionManager::instance()._status=Authenticated;
+
+   SessionManager::instance().save_session();
+   cout<<"Signed in successfully.";
+   return true;
+}
+bool AdminSession::SessionManager::IsThereAanyAadmin()
+{
+    fs::path isthere=ConfigPaths::instance().adminpath(nullptr);
+    return fs::exists(isthere)&& !fs::is_empty(isthere);
+}
 AdminSession::SessionManager& AdminSession::SessionManager::instance() {
     static SessionManager _adminmanager;
     return _adminmanager;
 }
 //adminpanel
-void AdminPanel::chooseCsvFile(fs::path path){}
+void AdminPanel::chooseCsvFile(fs::path path)
+{}
 void AdminPanel::displayAllMeals(){}
 void AdminPanel::displayAllDiningHalls(){}
 void AdminPanel::addNewMealIntractive(){}
@@ -594,27 +797,19 @@ void AdminPanel::action(int){}
 //ConfigPaths
 ConfigPaths::ConfigPaths()
 {
-    base_path="Files";
+    Config="Configpath";
+    Json=Config/"Json";
+    Txt=Config/"Txt";
+    Csv=Config/"studentsCsvFile.csv";
+    j_student=Json/"students";
+    j_meals=Json/"meals.json";
+    j_dininghalls=Json/"dininghalls.json";
+    j_admin=Json/"admin";
+    t_log=Txt/"log";
+    log_students=t_log/"students_log.txt";
+    log_admin=t_log/"admin_logs.txt";
+    
 
-    d_config=base_path/"config";
-    d_sessions=base_path/"sessions";
-    d_logs=base_path/"logs";
-    d_foodservice=base_path/"foodservices";
-    d_student_sessions=d_sessions/"students";
-    d_admin_sessions=d_sessions/"admins";
-
-    j_ConfigPaths=d_config/"configpathes.json";
-    j_meals=d_foodservice/"meals.json";
-    j_dininghalls=d_foodservice/"dininghall_id.json";
-    j_foodservice_ids=d_foodservice/"reservations_id.json";
-    j_admin_config=d_config/"admin.json";
-    
-    c_students=d_config/"initialstudentfile/studentsCsvFile.csv";
-    t_student_transactions=d_student_sessions/"studenttransactions.txt";
-    
-    l_admins_log_file=d_logs/"adminLog.log";
-    l_students_log_file=d_logs/"studentsLog.log";
-    
 }
 ConfigPaths &ConfigPaths::instance()
 {
@@ -624,7 +819,25 @@ ConfigPaths &ConfigPaths::instance()
 fs::path ConfigPaths::j_reservations(Student *stu )
 {
     if (stu == nullptr)
-        return d_student_sessions;
-    return d_student_sessions / (stu->getstudentid() + "/reservations.json");
+        return j_student/stu->getstudentid();
+    return j_student /(stu->getstudentid()+"/reservations.json");
+}
+fs::path ConfigPaths::j_transactions(Student *stu )
+{
+    if (stu == nullptr)
+        return j_student/stu->getstudentid();
+    return j_student /(stu->getstudentid()+"/transactions.json");
+}
+fs::path ConfigPaths::j_shoppingcart(Student *stu )
+{
+    if (stu == nullptr)
+        return j_student/stu->getstudentid();
+    return j_student /(stu->getstudentid()+"/shoppingcart.json");
+}
+fs::path ConfigPaths::adminpath(Admin *admin)
+{
+    if(admin==nullptr)
+       return j_admin;
+    return j_admin/(admin->getuserid()+".json");   
 }
 
