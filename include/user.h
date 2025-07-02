@@ -4,6 +4,7 @@
 #include<string.h>
 #include "json.hpp"
 using namespace std;
+enum UserType{student,admin};
 class User
 {
     int _user_ID;

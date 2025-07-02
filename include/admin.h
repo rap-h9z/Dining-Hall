@@ -5,6 +5,7 @@
 using namespace std;
 class Admin:public User
 {
+    UserType _t;
     public:
     Admin(User);
     void print()const;

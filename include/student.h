@@ -18,6 +18,7 @@ class Student:public User
     float _balance;
     bool _is_active;
     vector<Reservation> _reserves;
+    UserType _t;
     
     public:
     Student(int userid=000000,string name=" ",string lastname=" ",string hashedpass=" ",string studentid=" ",string email=" ",string phone=" ",float balance=0.00,bool active=false);

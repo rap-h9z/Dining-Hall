@@ -14,8 +14,8 @@ class Shoppingcart
 
     public:
     Transaction confirm(Student &student);
-    void addreservation(Reservation reservation);
-    void removereservation(int ID);
+    void addreservation(Reservation reservation,Student &student);
+    void removereservation(int ID,Student &student);
     void viewshoppingcartitems();
     void clear();
     void setreservations(const vector<Reservation>& reservations) { _reservations = reservations;}

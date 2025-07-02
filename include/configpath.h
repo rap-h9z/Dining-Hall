@@ -21,7 +21,9 @@ class ConfigPaths
     fs::path log_admin;
     ConfigPaths();
     public:
-
+    
+    fs::path getmeal()const{return j_meals;}
+    fs::path gethall()const{return j_dininghalls;}
     fs::path getc_student()const{return Csv;}
     static ConfigPaths& instance();
     fs::path j_reservations(Student* = nullptr);

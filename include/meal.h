@@ -47,4 +47,35 @@ class Meal
     ReserveDay getreserveday()const{return _reserveday;}
     bool getisactive()const{return _is_active;}
 };
+namespace nlohmann
+{
+    template<>
+    struct adl_serializer<Meal>
+    {
+         static void to_json(json& j, const Meal& m)
+        {
+            adl_serializer<Meal>::to_json(j, static_cast<const Meal&>(m));
+            j = json{
+                     {"day",m.getreserveday()},
+                     {"meal_type", m.getmealtype()},
+                     {"name", m.getname()},
+                     {"side_item",m.getsideitems()},
+                     {"price",m.getprice()},
+                     {"meal_id", m.getmealid()},
+                     {"is_active", m.getisactive()}};
+        }
+
+        static void from_json(const json& j, Meal& m)
+        {
+            adl_serializer<Meal>::from_json(j, static_cast<Meal&>(m));
+            m.setreserveday(j.at("day").get<ReserveDay>());
+            m.setmealtype(j.at("meal_type").get<MealT>());
+            m.setname(j.at("name").get<string>());
+            m.setsideitems(j.at("side_item").get<vector<string>>());
+            m.setprice(j.at("price").get<bool>());
+            m.setmealid(j.at("meal_ID").get<int>());
+            m.setisactive(j.at("is_active").get<bool>());
+        }
+    };
+}
 #endif
