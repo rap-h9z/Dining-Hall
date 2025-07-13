@@ -3,9 +3,23 @@
 #include <iostream>
 #include <string.h>
 #include <vector>
+#include "json.hpp"
 using namespace std;
 enum MealT{Breakfast,Lunch,Dinner};
 enum ReserveDay{Saturday,Sunday,Monday,Tuesday,Wednesday};
+NLOHMANN_JSON_SERIALIZE_ENUM(MealT, {
+    {Breakfast, "Breakfast"},
+    {Lunch, "Lunch"},
+    {Dinner, "Dinner"}
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(ReserveDay, {
+    {Saturday, "Saturday"},
+    {Sunday, "Sunday"},
+    {Monday, "Monday"},
+    {Tuesday, "Tuesday"},
+    {Wednesday, "Wednesday"},
+})
 class Meal
 {
     int _meal_id;
@@ -16,17 +30,16 @@ class Meal
     bool _is_active;
     ReserveDay _reserveday;
     public:
-    Meal(string name=" ",MealT mealtype=Lunch,float price=0.00,int mealid=0,bool isactive=false,ReserveDay reserveday=Saturday);
+    Meal(string name=" ",MealT mealtype=Lunch,float price=0.00,int mealid=0,bool isactive=0,ReserveDay reserveday=Saturday);
     void print()const;
     void update_price(float new_price);
     void add_side_item(string item);
     bool isactive();
-    MealT getmealtype();
 
     //setters()
     void setmealid(int mealid)
     {
-        _meal_id=((mealid>=0)?mealid:0);
+        _meal_id=((mealid>0)?mealid:0);
     }
     void setname(string name){_name=name;}
     void setprice(float price)
@@ -52,28 +65,28 @@ namespace nlohmann
     template<>
     struct adl_serializer<Meal>
     {
+        
          static void to_json(json& j, const Meal& m)
         {
-            adl_serializer<Meal>::to_json(j, static_cast<const Meal&>(m));
             j = json{
-                     {"day",m.getreserveday()},
-                     {"meal_type", m.getmealtype()},
-                     {"name", m.getname()},
-                     {"side_item",m.getsideitems()},
-                     {"price",m.getprice()},
-                     {"meal_id", m.getmealid()},
-                     {"is_active", m.getisactive()}};
+                {"day",m.getreserveday()},
+                {"meal_type", m.getmealtype()},
+                {"name", m.getname()},
+                {"side_item",m.getsideitems()},
+                {"price",m.getprice()},
+                {"meal_id", m.getmealid()},
+                {"is_active", m.getisactive()}
+            };
         }
 
         static void from_json(const json& j, Meal& m)
         {
-            adl_serializer<Meal>::from_json(j, static_cast<Meal&>(m));
             m.setreserveday(j.at("day").get<ReserveDay>());
             m.setmealtype(j.at("meal_type").get<MealT>());
             m.setname(j.at("name").get<string>());
             m.setsideitems(j.at("side_item").get<vector<string>>());
-            m.setprice(j.at("price").get<bool>());
-            m.setmealid(j.at("meal_ID").get<int>());
+            m.setprice(j.at("price").get<float>());
+            m.setmealid(j.at("meal_id").get<int>());
             m.setisactive(j.at("is_active").get<bool>());
         }
     };

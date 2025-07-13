@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string.h>
 #include <vector>
+#include "json.hpp"
 using namespace std;
 class DiningHall
 {
@@ -39,17 +40,16 @@ namespace nlohmann
     {
          static void to_json(json& j, const DiningHall& d)
         {
-            adl_serializer<DiningHall>::to_json(j, static_cast<const DiningHall&>(d));
-            j = json{{"name", d.getname()},
-                     {"hall_ID", d.gethallid()},
-                     {"capacity", d.getcapacity()},
+            j = json{
                      {"address",d.getadd()},
+                     {"capacity", d.getcapacity()},
+                     {"hall_ID", d.gethallid()},
+                     {"name", d.getname()},
                     };
         }
 
         static void from_json(const json& j, DiningHall& d)
         {
-            adl_serializer<DiningHall>::from_json(j, static_cast<DiningHall&>(d));
             d.setname(j.at("name").get<string>());
             d.sethallid(j.at("hall_ID").get<int>());
             d.setcapacity(j.at("capacity").get<int>());

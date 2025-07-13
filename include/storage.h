@@ -16,8 +16,8 @@ class Storage
    Storage &operator=(const Storage &)=delete;
    static Storage& instance();
    
-   void addmeal(Meal);
-   void adddininghall(DiningHall);
+   void addmeal(Meal *meal);
+   void adddininghall(DiningHall *dhall);
    void removemeal(int);
    void removedininghall(int);
    void mealactivation(int,bool);

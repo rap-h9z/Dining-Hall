@@ -1,0 +1,13 @@
+[
+    {
+        "day": "Sunday",
+        "is_active": true,
+        "meal_id": 2,
+        "meal_type": "Lunch",
+        "name": "makrooni",
+        "price": 12000.0,
+        "side_item": [
+            "sos"
+        ]
+    }
+]

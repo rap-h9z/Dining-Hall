@@ -3,8 +3,14 @@
 #include<iostream>
 #include"student.h"
 #include"shoppingcart.h"
+#include"admin.h"
+#include"user.h"
 using namespace std;
 enum SessionStatus{Authenticated,Anonymous};
+NLOHMANN_JSON_SERIALIZE_ENUM(SessionStatus,{
+    {Authenticated,"Authenticated"},
+    {Anonymous,"Anonymous"},
+})
 class SessionBase
 {
     protected:
@@ -45,6 +51,7 @@ class SessionManager:protected SessionBase
     void login(string, string) override;
     void logout()override;
     //setters
+    void setstatus(SessionStatus status){_status=status;}
     void setshoppingcart(Shoppingcart *shoppingcart){_shopping_cart=shoppingcart;}
     void currentstudent(Student *currentstudent){_currentStudent=currentstudent;}
     void setstudentid(int studentid){_studentID=studentid;}
@@ -52,6 +59,7 @@ class SessionManager:protected SessionBase
     static SessionManager& instance();
 
     //getters
+    SessionStatus getstatus()const{return _status;}
     Student *getcurrentstudent()const{return _currentStudent;}
     Shoppingcart *getshoppingcart()const{return _shopping_cart;}
     int getstudentid()const{return _studentID;}
@@ -63,7 +71,7 @@ namespace AdminSession{
 class SessionManager:protected SessionBase
 {
     Admin *_currentAdmin;
-    int _adminID;
+    long long _adminID;
     SessionManager(Admin *currentadmin=nullptr,int adminid=0);
     SessionManager(const SessionManager&) = delete;
     SessionManager& operator=(const SessionManager&) = delete;
@@ -74,10 +82,12 @@ class SessionManager:protected SessionBase
     void login(string, string)override;
     void logout()override;
     //setter
+    void setstatus(SessionStatus status){_status=status;}
     void setcurrentadmin(Admin *currentadmin){_currentAdmin=currentadmin;}
-    void setadminId(int adminid){_adminID=adminid;}
+    void setadminId(long long adminid){_adminID=adminid;}
     //getter
-    int getadminid()const{return _adminID;}
+    SessionStatus getstatus()const{return _status;}
+    long long getadminid()const{return _adminID;}
     Admin *getcurrentAdmin()const{return _currentAdmin;}
     
     static SessionManager& instance();

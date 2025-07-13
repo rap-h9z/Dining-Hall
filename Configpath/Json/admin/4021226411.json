@@ -1,0 +1,12 @@
+{
+    "admin": {
+        "hashed_password": "$2a$12$hawE55FhAnFDR1SuY05h5OnOlxX7e7I2vSF17ufxWXU5xhDC/wNXu",
+        "last_name": "pazoki",
+        "name": "raha",
+        "user_id": 4021226411
+    },
+    "admin_ID": 4021226411,
+    "created_at": 1752257417,
+    "last_login": 1752262343,
+    "satats": "Authenticated"
+}

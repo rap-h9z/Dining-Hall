@@ -5,21 +5,25 @@
 #include "json.hpp"
 using namespace std;
 enum UserType{student,admin};
+NLOHMANN_JSON_SERIALIZE_ENUM(UserType,{
+    {student,"Student"},
+    {admin,"Admin"},
+})
 class User
 {
-    int _user_ID;
+    long long _user_ID;
     string _name;
     string _last_name;
     string _hashedpassword;
     public:
-    User(int userid=000000,string name=" ",string lastname=" ",string hashedpass=" ");
+    User(long long userid=10000000,string name=" ",string lastname=" ",string hashedpass=" ");
     virtual void print()const;
     virtual void getType();
 
     //setters
-    void setuserid(int userid)
+    void setuserid(long long userid)
     {
-       if (userid>=10000000)
+       if (userid>=1000000)
           _user_ID=userid;
         else
             throw runtime_error("User ID must be at least 8 digits.");  
@@ -30,7 +34,7 @@ class User
     void sethashedpass(string hashedpass){_hashedpassword=hashedpass;}
 
     //getters
-    int getuserid()const{return _user_ID;}
+    long long getuserid()const{return _user_ID;}
     string getname()const{return _name;}
     string getlastname()const{return _last_name;}
     string gethashedpass()const{return _hashedpassword;}
@@ -51,12 +55,12 @@ namespace nlohmann
                      {"hashed_password", user.gethashedpass()}};
         }
 
-        static void from_json(const json& j, User& user) {
-            user.setuserid(j.at("user_id").get<int>());
-            user.setname(j.at("name").get<string>());
-            user.setlastname(j.at("last_name").get<string>());
-            user.sethashedpass(j.at("hashed_password").get<string>());
-        }
+        static void from_json(const json& j, User& u) {
+            u.setname(j.at("name").get<std::string>());
+            u.setlastname(j.at("last_name").get<std::string>());
+            u.sethashedpass(j.at("hashed_password").get<std::string>());
+            u.setuserid(j.at("user_id").get<long long>());
+        }    
     };
 
 }

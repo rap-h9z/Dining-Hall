@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <algorithm>
 #include <sstream>
+#include <stdlib.h>
+#include <unistd.h>
 #include "include/student.h"
 #include "include/reservation.h"
 #include "include/meal.h"
@@ -19,25 +21,27 @@
 #include "include/adminpanel.h"
 #include "include/configpath.h"
 using namespace std;
-using json=nlohmann::json;
-namespace fs=std::filesystem;
+using json = nlohmann::json;
+namespace fs = std::filesystem;
 
-//user
-User::User(int userid,string name,string lastname,string hashedpass)
+// user
+User::User(long long userid, string name, string lastname, string hashedpass)
 {
     setuserid(userid);
     setname(name);
     setlastname(lastname);
     sethashedpass(hashedpass);
 }
-void User::print()const
+void User::print() const
 {
- cout<<"\nUser ID:"<<User::getuserid()<<"\nFull Name:"<<User::getname()<<" "<<getlastname()
- <<"\nHashed password: "<<gethashedpass();
+    cout << "\nUser ID:" << User::getuserid() << "\nFull Name:" << User::getname() << " " << getlastname()
+         << "\nHashed password: " << gethashedpass();
 }
 
 void User::getType()
-{cout<<"User";}
+{
+    cout << "User";
+}
 
 void User::setPassword(string password)
 {
@@ -49,50 +53,51 @@ bool User::checkPassword(string password)
     return BCrypt::validatePassword(password, gethashedpass());
 }
 
-//student
-Student:: Student(int userid,string name,string lastname,string hashedpass,string studentid,string email,string phone,float balance,bool active)
-:User(userid,name,lastname,hashedpass)
+// student
+Student::Student(int userid, string name, string lastname, string hashedpass, string studentid, string email, string phone, float balance, bool active)
+    : User(userid, name, lastname, hashedpass)
 {
-   _student_id=studentid;
-   _email=email;
-   _balance=balance;
-   _is_active=active;
-   _phone=phone;
+    _student_id = studentid;
+    _email = email;
+    _balance = balance;
+    _is_active = active;
+    _phone = phone;
 }
-void Student::print()const
+void Student::print() const
 {
-    cout<<"\n---Student info---";
+    cout << "\n---Student info---";
     User::print();
-    cout<<"\nPhone: "<<getphone()<<"\nEmail: "<<getemail()<<"\nBalance: "<<getbalance()<<"\tStatus: ";
-    if(getactive())
-       cout<<"Active";
+    cout << "\nPhone: " << getphone() << "\nEmail: " << getemail() << "\nBalance: " << getbalance() << "\tStatus: ";
+    if (getactive())
+        cout << "Active";
     else
-        cout<<"Inactive"; 
+        cout << "Inactive";
 }
 void Student::reserve_meal(Meal food)
 {
 
-        Reservation reserve;
-        reserve.setmeal(food);
-       //reserve.setdininghall();
-        reserve.setreserveid(rand() % 1000000);
-        reserve.setrstatus(Success);
-        reserve.setcareatedat(time(nullptr));
+    Reservation reserve;
+    reserve.setmeal(food);
+    // reserve.setdininghall();
+    reserve.setreserveid(rand() % 1000000);
+    reserve.setrstatus(Success);
+    reserve.setcareatedat(time(nullptr));
 }
-bool Student:: cancel_reservation(Reservation reserve)
+bool Student::cancel_reservation(Reservation reserve)
 {
-     char ans;
-     if(reserve.getrstatus()==Success){
-     cout<<"\nAre you sure you want to cancel? Y/N";
-     cin>>ans;
-     if (ans=='y'||ans=='Y')
-     {
-        reserve.setrstatus(Cancelled);
-        _balance+=reserve.getmeal().getprice();
-        return true;
-     }
+    char ans;
+    if (reserve.getrstatus() == Success)
+    {
+        cout << "\nAre you sure you want to cancel? Y/N";
+        cin >> ans;
+        if (ans == 'y' || ans == 'Y')
+        {
+            reserve.setrstatus(Cancelled);
+            _balance += reserve.getmeal().getprice();
+            return true;
+        }
     }
-    return false; 
+    return false;
 }
 bool Student::isactive()
 {
@@ -100,32 +105,32 @@ bool Student::isactive()
 }
 void Student::activated()
 {
-    _is_active=true;
+    _is_active = true;
 }
 void Student::deavtivated()
 {
-    _is_active=false;
+    _is_active = false;
 }
 void Student::getType()
 {
-    _t=student;
+    _t = student;
 }
 
-//admin
-Admin::Admin(User user):User(user){}
+// admin
+Admin::Admin(User user) : User(user) {}
 
-void Admin::print()const
+void Admin::print() const
 {
-    cout<<"\n---Admin Info---";
+    cout << "\n---Admin Info---";
     User::print();
 }
 void Admin::getType()
 {
-    _t=admin;
+    _t = admin;
 }
-//reservation
+// reservation
 
-Reservation::Reservation(int reservatinid,RStatus rstatus,time_t createtime,DiningHall *dininghall,Meal *meal)
+Reservation::Reservation(int reservatinid, RStatus rstatus, time_t createtime, DiningHall *dininghall, Meal *meal)
 {
     setreserveid(reservatinid);
     setrstatus(rstatus);
@@ -133,23 +138,23 @@ Reservation::Reservation(int reservatinid,RStatus rstatus,time_t createtime,Dini
     setdininghall(*dininghall);
     setmeal(*meal);
 }
-void Reservation::print()const
+void Reservation::print() const
 {
     _meal->print();
-    cout<<"\nTime:"<<getcreatedat();
-    cout<<"\nReservation ID: "<<getreserveid()<<"\tReservation status: "<<getrstatus()
-    <<"\nDining Hall: ";
+    cout << "\nTime:" << getcreatedat();
+    cout << "\nReservation ID: " << getreserveid() << "\tReservation status: " << getrstatus()
+         << "\nDining Hall: ";
     _dHall->print();
 }
 bool Reservation::cancel()
 {
     setrstatus(Cancelled);
-    cout<<"Reservation cancelled.";
+    cout << "Reservation cancelled.";
     return true;
 }
 
-//meal
-Meal::Meal(string name,MealT mealtype,float price,int mealid,bool isactive,ReserveDay reserveday)
+// meal
+Meal::Meal(string name, MealT mealtype, float price, int mealid, bool isactive, ReserveDay reserveday)
 {
     setname(name);
     setmealtype(mealtype);
@@ -158,46 +163,50 @@ Meal::Meal(string name,MealT mealtype,float price,int mealid,bool isactive,Reser
     setisactive(isactive);
     setreserveday(reserveday);
 }
-void Meal::print()const
+void Meal::print() const
 {
-    cout<<"\n▶︎Day: "<<getreserveday()<<"\tMeal type: "<<getmealtype()<<"\tMeal name: "<<getname()<<"\nSide items: ";
-    for (const string& item : _side_items) {
+    cout << "\n▶︎ Day: " << getreserveday() << "\tMeal type: " << getmealtype() << "\tMeal name: " << getname() << "\nSide items: ";
+    for (const string &item : _side_items)
+    {
         cout << item << ",";
     }
-     
-    cout<<"\nPrice: "<<getprice()<<"\tMeal ID: "<<getmealid();
+
+    cout << "\nPrice: " << getprice() << "\tMeal ID: " << getmealid();
 }
 
 void Meal::update_price(float new_price)
 {
     setprice(new_price);
-    cout<<"Price Updated.";
+    cout << "Price Updated.";
 }
 void Meal::add_side_item(string item)
-{   
-    for (const string &sideitems:_side_items)
-        if (sideitems==item)
-           {cout<<"You already have it!";}
-    
+{
+    for (const string &sideitems : _side_items)
+        if (sideitems == item)
+        {
+            cout << "You already have it!";
+        }
+
     _side_items.push_back(item);
 }
 
-//dininghall
+// dininghall
 
-DiningHall::DiningHall(string name,string add,int capacity,int hallid)
+DiningHall::DiningHall(string name, string add, int capacity, int hallid)
 {
     setname(name);
     setadd(add);
     setcapacity(capacity);
     sethallid(hallid);
 }
-void DiningHall::print()const
+void DiningHall::print() const
 {
-    cout<<"Dining Hall name: "<<getname()<<gethallid()<<"\tCapacity: "<<getcapacity()<<"\nAddress: "<<getadd();
+    cout << "\n▶ Dining Hall name: " << getname() << gethallid() << "\tCapacity: " << getcapacity() << "\nAddress: " << getadd();
 }
 
-//panel
-Panel::Panel(Student* student, Shoppingcart* cart) {
+// panel
+Panel::Panel(Student *student, Shoppingcart *cart)
+{
     _student = student;
     _shoppingcart = cart;
 }
@@ -209,7 +218,7 @@ void Panel::action(int act)
         showStudentInfo();
         break;
     case 2:
-        
+
         break;
     case 3:
         viewReservations();
@@ -221,44 +230,47 @@ void Panel::action(int act)
         increaseBalance();
         break;
     case 6:
-        
+
         break;
     case 7:
-        exit();    
+        exit();
     default:
         break;
     }
 }
 void Panel::showmenu()
 {
-    cout<<"\n---student Panel 👩🏻‍💼---"
-        <<"\n1.My info"
-        <<"\n2.Meal reservation 🍽️"
-        <<"\n3.My reservations✅"
-        <<"\n4.My balance💶"
-        <<"\n5.Add credit💰"
-        <<"\n6.Transaction history📁"
-        <<"\n7.exit👋🏻";
+    cout << "\n---student Panel 👩🏻‍💼---"
+         << "\n1.My info"
+         << "\n2.Meal reservation 🍽️"
+         << "\n3.My reservations✅"
+         << "\n4.My balance💶"
+         << "\n5.Add credit💰"
+         << "\n6.Transaction history📁"
+         << "\n7.exit👋🏻";
 }
 void Panel::showStudentInfo()
 {
-   _student->print();
+    _student->print();
 }
 void Panel::checkBalance()
 {
-    cout<<"\nYour Balance: "<<_student->getbalance();
+    cout << "\nYour Balance: " << _student->getbalance();
 }
 void Panel::viewReservations()
 {
     vector<Reservation> reservations = _student->getreserves();
-    cout<<"\n---Reservations---";
+    cout << "\n---Reservations---";
 
-    if(_student->getreserves().empty()){
-       cout<<"\nNo reservations.";}
+    if (_student->getreserves().empty())
+    {
+        cout << "\nNo reservations.";
+    }
 
-    for (unsigned long i = 0; i < reservations.size(); ++i) {
-        reservations[i].print();}
-
+    for (unsigned long i = 0; i < reservations.size(); ++i)
+    {
+        reservations[i].print();
+    }
 }
 void Panel::addToShoppingCart()
 {
@@ -267,19 +279,20 @@ void Panel::addToShoppingCart()
     cin >> mealID;
 
     vector<Meal>::iterator meal = Storage::instance().findMeal(mealID);
-    if (meal == Storage::instance().getallmeals().end()) {
+    if (meal == Storage::instance().getallmeals().end())
+    {
         cout << "Meal not found." << endl;
         return;
     }
 
     Reservation reservation;
     reservation.setmeal(*meal);
-    //reservation.setdininghall();
+    // reservation.setdininghall();
     reservation.setreserveid(rand() % 1000000);
     reservation.setrstatus(Not_Paid);
     reservation.setcareatedat(time(nullptr));
 
-    _shoppingcart->addreservation(reservation,*_student);
+    _shoppingcart->addreservation(reservation, *_student);
 }
 void Panel::confirmShoppingCart()
 {
@@ -288,77 +301,89 @@ void Panel::confirmShoppingCart()
 void Panel::removeShoppingCartItem()
 {
     int ID;
-    cout<<"Enter the reservation ID :";
-    cin>>ID;
-    _shoppingcart->removereservation(ID,*_student);
-     cout<<"Successfully Removed";
+    cout << "Enter the reservation ID :";
+    cin >> ID;
+    _shoppingcart->removereservation(ID, *_student);
+    cout << "Successfully Removed";
 }
 void Panel::increaseBalance()
-{float amount;
-    cout<<"Enter the deposit amount: ";
-    cin>>amount;
-    _student->setbalance(_student->getbalance()+amount);
-    cout<<"your balance increased succesfully"<<"\nBalance:"<<_student->getbalance();
-    amount=_student->getbalance();
+{
+    float amount;
+    cout << "Enter the deposit amount: ";
+    cin >> amount;
+    _student->setbalance(_student->getbalance() + amount);
+    cout << "your balance increased succesfully" << "\nBalance:" << _student->getbalance();
+    amount = _student->getbalance();
 
-    Transaction t{rand() % 1000000,                         
-        "TRK" + to_string(rand() % 10000000),
-        amount,
-        TransactionE::TransactionType::Transfer,
-        TransactionE::TransactionStatus::Completed,
-        time(nullptr)
-    };
+    Transaction t{rand() % 1000000,
+                  "TRK" + to_string(rand() % 10000000),
+                  amount,
+                  TransactionE::TransactionType::Transfer,
+                  TransactionE::TransactionStatus::Completed,
+                  time(nullptr)};
 
-    fs::path transactionpath=ConfigPaths::instance().j_transactions(_student);
+    fs::path transactionpath = ConfigPaths::instance().j_transactions(_student);
+    fs::create_directories(transactionpath.parent_path());
     json all_transactions = json::array();
     if (fs::exists(transactionpath))
     {
         ifstream read(transactionpath);
-        try {
+        try
+        {
             read >> all_transactions;
-        } catch (...) {
+        }
+        catch (...)
+        {
             all_transactions = json::array();
         }
         read.close();
     }
     all_transactions.push_back(t);
 
-    ofstream writetransaction (transactionpath);
-    if(!writetransaction.is_open())
-       cout<<"Unable to open the file for save transaction history.";
+    ofstream writetransaction(transactionpath);
+    if (!writetransaction.is_open())
+        cout << "Unable to open the file for save transaction history.";
     else
-        writetransaction<<all_transactions.dump(4);
-    writetransaction.close();    
-
+        writetransaction << all_transactions.dump(4);
+    writetransaction.close();
 }
 
 void Panel::viewRecentTransactions()
 {
-    fs::path viewtran=ConfigPaths::instance().j_transactions(_student);
-    if(!fs::exists(viewtran)){
-        cout<<"Nothing to show.";
-        return;}
-    ifstream read (viewtran);
-    if(!read.is_open()){
-       cout<<"Unable to open file to read transactions.";
-       return;}
+    fs::path viewtran = ConfigPaths::instance().j_transactions(_student);
+    fs::create_directories(viewtran.parent_path());
+    if (!fs::exists(viewtran))
+    {
+        cout << "Nothing to show.";
+        return;
+    }
+    ifstream read(viewtran);
+    if (!read.is_open())
+    {
+        cout << "Unable to open file to read transactions.";
+        return;
+    }
     json all_transactions;
-    try {
-        read>>all_transactions;
-    } catch (...) {
+    try
+    {
+        read >> all_transactions;
+    }
+    catch (...)
+    {
         cout << "Failed to parse transaction file.\n";
         return;
-    } 
+    }
     read.close();
-    if (!all_transactions.is_array() ||all_transactions.empty()) {
+    if (!all_transactions.is_array() || all_transactions.empty())
+    {
         cout << "No transactions available.\n";
         return;
     }
 
     cout << "\nTransaction History:\n";
-    for(int i=0;i<all_transactions.size();++i)
+    for (int i = 0; i < all_transactions.size(); ++i)
     {
-        Transaction t=all_transactions[i].get<Transaction>();
+        Transaction t = all_transactions[i].get<Transaction>();
         cout << "ID: " << t.gettranid() << "\n";
         cout << "TrackـCode: " << t.gettarckcode() << "\n";
         cout << "Amount: " << t.getamount() << "\n";
@@ -372,13 +397,18 @@ void Panel::viewRecentTransactions()
 }
 
 void Panel::cancelReservation(int id)
-{ 
+{
     vector<Reservation> reserves = _student->getreserves();
-    for (unsigned long i = 0; i < reserves.size(); ++i) {
-        if (reserves[i].getreserveid() ==id) {
-            if (_student->cancel_reservation(reserves[i])) {
+    for (unsigned long i = 0; i < reserves.size(); ++i)
+    {
+        if (reserves[i].getreserveid() == id)
+        {
+            if (_student->cancel_reservation(reserves[i]))
+            {
                 cout << "Reservation cancelled successfully.";
-            } else {
+            }
+            else
+            {
                 cout << "Failed to cancel reservation.";
             }
             return;
@@ -386,69 +416,146 @@ void Panel::cancelReservation(int id)
     }
     cout << "Reservation not found.";
 }
-void Panel::exit(){exit();}
+void Panel::exit() { exit(); }
 
-//storage
-Storage& Storage::instance()
+// storage
+Storage &Storage::instance()
 {
     static Storage _storage;
     return _storage;
 }
-void Storage::addmeal(Meal meal)
+
+void Storage::addmeal(Meal *meal)
 {
-    allmeals.push_back(meal);
-    json jmeal=json::array();
-    fs::path addmeal=ConfigPaths::instance().getmeal();
+
+    fs::path addmeal = ConfigPaths::instance().getmeal();
+
+    if (fs::exists(addmeal))
+    {
+        ifstream readimgmood(addmeal);
+        if (!readimgmood.is_open())
+        {
+            cout << "Unable to open the file for reading previous meals";
+            return;
+        }
+        json pmeals = json::array();
+        readimgmood >> pmeals;
+        readimgmood.close();
+
+        for (int j = 0; j < pmeals.size(); ++j)
+        {
+            Meal temp;
+            pmeals[j].get_to(temp);
+            allmeals.push_back(temp);
+        }
+    }
+    allmeals.push_back(*meal);
+    fs::remove(addmeal);
+    fs::create_directories(addmeal.parent_path());
+
+    json jmeal = json::array();
+    for (int i = 0; i < allmeals.size(); ++i)
+    {
+        jmeal.push_back(allmeals[i]);
+    }
+
     ofstream writemeal(addmeal);
-    if(!writemeal.is_open())
-        cout<<"Unable to open file to add new meal! ";
+    if (!writemeal.is_open())
+    {
+        cout << "Unable to open file to add new meal!" << endl;
+    }
     else
-        for(int i=0;i<allmeals.size();++i)
-            jmeal.push_back(allmeals[i]);
-
-        writemeal<<jmeal.dump(4);
-        writemeal.close();       
-    
+    {
+        writemeal << jmeal.dump(4);
+        writemeal.close();
+        cout << "Meal added successfully" << endl;
+    }
 }
-void Storage::adddininghall(DiningHall dininghall)
+void Storage::adddininghall(DiningHall *dininghall)
 {
-    alldininghalls.push_back(dininghall);
-    json jhall=json::array();
-    fs::path addhall=ConfigPaths::instance().gethall();
-    ofstream writehall(addhall);
-    if(!writehall.is_open())
-        cout<<"Unable to open file to add new hall! ";
-    else
-        for(int i=0;i<alldininghalls.size();++i)
-            jhall.push_back(alldininghalls[i]);
+    fs::path addhall = ConfigPaths::instance().gethall();
 
-        writehall<<jhall.dump(4);
-        writehall.close();    
-               
+    if (fs::exists(addhall))
+    {
+        ifstream readinghall(addhall);
+        if (!readinghall.is_open())
+            cout << "Unable to open the file for reading Hall info";
+        json rjhall = json::array();
+
+        readinghall >> rjhall;
+        readinghall.close();
+
+        for (int j = 0; j < rjhall.size(); ++j)
+        {
+            DiningHall temp;
+            rjhall[j].get_to(temp);
+            alldininghalls.push_back(temp);
+        }
+    }
+    alldininghalls.push_back(*dininghall);
+    fs::remove(addhall);
+    fs::create_directories(addhall.parent_path());
+
+    json jhall = json::array();
+    for (int i = 0; i < alldininghalls.size(); ++i)
+    {
+        jhall.push_back(alldininghalls[i]);
+    }
+
+    ofstream writehall(addhall);
+    if (!writehall.is_open())
+    {
+        cout << "Unable to open file to add new hall! ";
+    }
+    else
+    {
+
+        writehall << jhall.dump(4);
+        writehall.close();
+        cout << "DiningHall added successfully ✨";
+    }
 }
 void Storage::removemeal(int id)
 {
+    fs::path mealpath = ConfigPaths::instance().getmeal();
+
+    json rjmeal = json::array();
+    ifstream reading(mealpath);
+    reading >> rjmeal;
+    reading.close();
+
+    for (int j = 0; j < rjmeal.size(); ++j)
+    {
+        Meal temp;
+        rjmeal[j].get_to(temp);
+        allmeals.push_back(temp);
+    }
+
     bool found = false;
-    for (unsigned long i = 0; i < allmeals.size(); i++) {
-        if (allmeals[i].getmealid() == id) {
+    for (unsigned long i = 0; i < allmeals.size(); i++)
+    {
+        if (allmeals[i].getmealid() == id)
+        {
             allmeals.erase(allmeals.begin() + i);
             found = true;
             break;
         }
     }
 
-    if (!found) {
+    if (!found)
+    {
         cout << "Meal not found.\n";
         return;
     }
     json jmeals = json::array();
-    for (int i = 0; i < allmeals.size(); ++i) {
+    for (int i = 0; i < allmeals.size(); ++i)
+    {
         jmeals.push_back(allmeals[i]);
     }
 
-    fs::path mealpath = ConfigPaths::instance().getmeal();
     ofstream write(mealpath);
-    if (!write.is_open()) {
+    if (!write.is_open())
+    {
         cout << "Failed to open meal file for rewriting.\n";
         return;
     }
@@ -460,26 +567,46 @@ void Storage::removemeal(int id)
 }
 void Storage::removedininghall(int id)
 {
+    fs::path hallpath = ConfigPaths::instance().gethall();
+
+    json rjhall = json::array();
+    ifstream reading(hallpath);
+    reading >> rjhall;
+    reading.close();
+
+    for (int j = 0; j < rjhall.size(); ++j)
+    {
+        DiningHall temp;
+        rjhall[j].get_to(temp);
+        alldininghalls.push_back(temp);
+    }
+
     bool found = false;
-    for (unsigned long i = 0; i < alldininghalls.size(); i++) {
-        if (alldininghalls[i].gethallid() == id) {
+    for (unsigned long i = 0; i < alldininghalls.size(); i++)
+    {
+        if (alldininghalls[i].gethallid() == id)
+        {
             alldininghalls.erase(alldininghalls.begin() + i);
             found = true;
             break;
         }
     }
 
-    if (!found) {
+    if (!found)
+    {
         cout << "Dining hall not found.\n";
         return;
     }
+
     json jhalls = json::array();
-    for (int i = 0; i < alldininghalls.size(); ++i) {
-        jhalls.push_back(alldininghalls[i]); 
+    for (int i = 0; i < alldininghalls.size(); ++i)
+    {
+        jhalls.push_back(alldininghalls[i]);
     }
-    fs::path hallpath = ConfigPaths::instance().gethall();  
+
     ofstream write(hallpath);
-    if (!write.is_open()) {
+    if (!write.is_open())
+    {
         cout << "Failed to open dining hall file for rewriting.\n";
         return;
     }
@@ -489,162 +616,167 @@ void Storage::removedininghall(int id)
 
     cout << "Dining hall removed successfully.\n";
 }
-void Storage::mealactivation(int id,bool active)
-{ 
-    for(unsigned long i=0;i<allmeals.size();++i)
+void Storage::mealactivation(int id, bool active)
+{
+    for (unsigned long i = 0; i < allmeals.size(); ++i)
     {
-        if(allmeals[i].getmealid()==id)
-        { 
+        if (allmeals[i].getmealid() == id)
+        {
             allmeals[i].setisactive(active);
-            cout<<"Meal is activated successfully.";
+            cout << "Meal is activated successfully.";
             return;
-        }           
+        }
     }
-    cout<<"Meal id: "<<id<<" not found!";
+    cout << "Meal id: " << id << " not found!";
 }
 vector<Meal>::iterator Storage::findMeal(int mealid)
 {
-    for(unsigned long i=0 ; i < allmeals.size() ;++i)
+    for (unsigned long i = 0; i < allmeals.size(); ++i)
     {
-        if(allmeals[i].getmealid()==mealid)
-            return allmeals.begin()+i;
+        if (allmeals[i].getmealid() == mealid)
+            return allmeals.begin() + i;
     }
     return allmeals.end();
 }
 vector<DiningHall>::iterator Storage::findDiningHall(int hallid)
 {
-    for (unsigned long i=0 ; i<alldininghalls.size() ; ++i)
+    for (unsigned long i = 0; i < alldininghalls.size(); ++i)
     {
-        if(alldininghalls[i].gethallid()==hallid)
-            return alldininghalls.begin()+i;
+        if (alldininghalls[i].gethallid() == hallid)
+            return alldininghalls.begin() + i;
     }
     return alldininghalls.end();
 }
 
-
-//shoppintcart
+// shoppintcart
 Transaction Shoppingcart::confirm(Student &student)
 {
-    float totalamount=0.00;
-   if(_reservations.empty())
-      __throw_runtime_error("Your shopping cart is empty");
-    else{  
-    student.setreserves(_reservations);
-    fs::path reservespath=ConfigPaths::instance().j_reservations(&student);
-    if(!fs::exists(reservespath))
-        cout<<"Nothing to show.";
+    float totalamount = 0.00;
+    if (_reservations.empty())
+        __throw_runtime_error("Your shopping cart is empty");
     else
     {
-        ofstream writereserves (reservespath);
-        if(!writereserves.is_open()){
-            cout<<"Unable to open the file to write the rservations.";
-            return;}
-        json j_reservations = json::array();
-        for (int i = 0; i < _reservations.size(); ++i)
-            j_reservations.push_back(_reservations[i]);
+        student.setreserves(_reservations);
+        fs::path reservespath = ConfigPaths::instance().j_reservations(&student);
+        fs::create_directories(reservespath.parent_path());
+        if (!fs::exists(reservespath))
+            cout << "Nothing to show.";
+        else
+        {
+            ofstream writereserves(reservespath);
+            if (!writereserves.is_open())
+                cout << "Unable to open the file to write the rservations.";
 
-        writereserves << j_reservations.dump(4);
-        writereserves.close();
-    }    
-    for( unsigned long i=0; i<_reservations.size() ;++i)
-    {
-        if(_reservations[i].getrstatus()==Not_Paid)
-            totalamount+=_reservations[i].getmeal().getprice();
-    }
-    if(totalamount<=student.getbalance())
-        student.setbalance(student.getbalance()-totalamount);
-    else
-        __throw_runtime_error("Not enough balance!\nplease add credit to your account first.");
+            json j_reservations = json::array();
+            for (int i = 0; i < _reservations.size(); ++i)
+                j_reservations.push_back(_reservations[i]);
+
+            writereserves << j_reservations.dump(4);
+            writereserves.close();
+        }
+        for (unsigned long i = 0; i < _reservations.size(); ++i)
+        {
+            if (_reservations[i].getrstatus() == Not_Paid)
+                totalamount += _reservations[i].getmeal().getprice();
+        }
+        if (totalamount <= student.getbalance())
+            student.setbalance(student.getbalance() - totalamount);
+        else
+            __throw_runtime_error("Not enough balance!\nplease add credit to your account first.");
     }
     Transaction t(
-        rand() % 1000000,                         
+        rand() % 1000000,
         "TRK" + to_string(rand() % 10000000),
         totalamount,
         TransactionE::TransactionType::Payment,
         TransactionE::TransactionStatus::Completed,
-        time(nullptr)
-    );
-    fs::path transactionpath=ConfigPaths::instance().j_transactions(&student);
+        time(nullptr));
+    fs::path transactionpath = ConfigPaths::instance().j_transactions(&student);
+    fs::create_directories(transactionpath.parent_path());
     json all_transactions = json::array();
     if (fs::exists(transactionpath))
     {
         ifstream read(transactionpath);
-        try {
+        try
+        {
             read >> all_transactions;
-        } catch (...) {
+        }
+        catch (...)
+        {
             all_transactions = json::array();
         }
         read.close();
     }
     all_transactions.push_back(t);
 
-    ofstream writetransaction (transactionpath);
-    if(!writetransaction.is_open())
-       cout<<"Unable to open the file for save transaction history.";
+    ofstream writetransaction(transactionpath);
+    if (!writetransaction.is_open())
+        cout << "Unable to open the file for save transaction history.";
     else
-        writetransaction<<all_transactions.dump(4);
+        writetransaction << all_transactions.dump(4);
     writetransaction.close();
     clear();
     fs::path cartpath = ConfigPaths::instance().j_shoppingcart(&student);
+    fs::create_directories(cartpath.parent_path());
     if (fs::exists(cartpath))
-    fs::remove(cartpath);
-
+        fs::remove(cartpath);
 
     cout << "Shopping cart confirmed.";
     return t;
-
 }
-void Shoppingcart::addreservation(Reservation reservation,Student &student)
+void Shoppingcart::addreservation(Reservation reservation, Student &student)
 {
     _reservations.push_back(reservation);
     reservation.setrstatus(Not_Paid);
-    fs::path addcart=ConfigPaths::instance().j_shoppingcart(&student);
+    fs::path addcart = ConfigPaths::instance().j_shoppingcart(&student);
+    fs::create_directories(addcart.parent_path());
     ofstream writecart(addcart);
-    if(!writecart.is_open())
-       cout<<"Unable to open the file to write the ShoppingCart items.";
+    if (!writecart.is_open())
+        cout << "Unable to open the file to write the ShoppingCart items.";
 
-    json jcart=json::array();
-    for(int i=0;i<_reservations.size();++i)
+    json jcart = json::array();
+    for (int i = 0; i < _reservations.size(); ++i)
         jcart.push_back(_reservations[i]);
 
-    writecart<<jcart.dump(4);
-    writecart.close();    
-    cout<<"Added to Shppingcart";
+    writecart << jcart.dump(4);
+    writecart.close();
+    cout << "Added to Shppingcart";
 }
-void Shoppingcart::removereservation(int ID,Student &student)
+void Shoppingcart::removereservation(int ID, Student &student)
 {
-    for (unsigned long i=0; i < _reservations.size(); i++)
-        if (_reservations[i].getreserveid()==ID){
-            _reservations.erase(_reservations.begin()+i);
+    for (unsigned long i = 0; i < _reservations.size(); i++)
+        if (_reservations[i].getreserveid() == ID)
+        {
+            _reservations.erase(_reservations.begin() + i);
             break;
         }
-    fs::path removecart=ConfigPaths::instance().j_shoppingcart(&student);
+    fs::path removecart = ConfigPaths::instance().j_shoppingcart(&student);
+    fs::create_directories(removecart.parent_path());
     ofstream writecart(removecart);
-    if(!writecart.is_open())
-       cout<<"Unable to open the file to write the ShoppingCart items.";
+    if (!writecart.is_open())
+        cout << "Unable to open the file to write the ShoppingCart items.";
 
-    json jcart=json::array();
-    for(int i=0;i<_reservations.size();++i)
+    json jcart = json::array();
+    for (int i = 0; i < _reservations.size(); ++i)
         jcart.push_back(_reservations[i]);
 
-    writecart<<jcart.dump(4);
-    writecart.close();        
+    writecart << jcart.dump(4);
+    writecart.close();
 }
 void Shoppingcart::viewshoppingcartitems()
 {
-    cout<<"\n---Shoppingcart 🛒---";
-    for (unsigned long i=0; i <_reservations.size(); i++)
+    cout << "\n---Shoppingcart 🛒---";
+    for (unsigned long i = 0; i < _reservations.size(); i++)
     {
         _reservations[i].print();
     }
-    
 }
 void Shoppingcart::clear()
 {
     _reservations.clear();
 }
-//Trnsaction
-Transaction::Transaction(int tid,string trackcode,float amount,TransactionE::TransactionType type,TransactionE::TransactionStatus status,time_t careatedat)
+// Trnsaction
+Transaction::Transaction(int tid, string trackcode, float amount, TransactionE::TransactionType type, TransactionE::TransactionStatus status, time_t careatedat)
 {
     settranid(tid);
     settrackcode(trackcode);
@@ -654,7 +786,7 @@ Transaction::Transaction(int tid,string trackcode,float amount,TransactionE::Tra
     setcreatedat(careatedat);
 }
 
-//Studentsession
+// Studentsession
 StudentSession::SessionManager::SessionManager()
 {
     _currentStudent = nullptr;
@@ -662,87 +794,94 @@ StudentSession::SessionManager::SessionManager()
     _studentID = 0;
 }
 
-StudentSession::SessionManager& StudentSession::SessionManager::instance() {
+StudentSession::SessionManager &StudentSession::SessionManager::instance()
+{
     static SessionManager _studentmanager;
     return _studentmanager;
 }
 void StudentSession::SessionManager::load_session()
 {
-    fs::path path= ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
+    fs::path load_student = ConfigPaths::instance().j_reservations(nullptr) / (to_string(_studentID) + ".json");
+    fs::create_directories(load_student.parent_path());
     json j;
-    if(!fs::exists(path))
-       cout<<"File not exist!";
-    ifstream readstu (path);
-    if(!readstu.is_open())
-       cout<<"\nFailed to open the file";
-    _currentStudent=new Student(j.at("student").get<Student>());
+    if (!fs::exists(load_student))
+        cout << "File not exist!";
+    ifstream readstu(load_student);
+    if (!readstu.is_open())
+        cout << "\nFailed to open the file";
+    _currentStudent = new Student(j.at("student").get<Student>());
     readstu.close();
 
-    fs::path path= ConfigPaths::instance().j_reservations(_currentStudent);
-    json j;
-    if(!fs::exists(path))
-       cout<<"File not exist!";
-    ifstream readreserves (path);
-    if(!readreserves.is_open())
-       cout<<"\nFailed to open the file";
-    _currentStudent->setreserves(j.at("reservation").get<vector<Reservation>>());
+    fs::path load_reservations = ConfigPaths::instance().j_reservations(_currentStudent);
+    fs::create_directories(load_reservations.parent_path());
+    json ja;
+    if (!fs::exists(load_reservations))
+        cout << "File not exist!";
+    ifstream readreserves(load_reservations);
+    if (!readreserves.is_open())
+        cout << "\nFailed to open the file";
+    _currentStudent->setreserves(ja.at("reservation").get<vector<Reservation>>());
     readreserves.close();
 
-    fs::path path= ConfigPaths::instance().j_shoppingcart(_currentStudent);
-    json j;
-    if(!fs::exists(path))
-       cout<<"File not exist!";
-    ifstream readcart(path);
-    if(!readcart.is_open())
-       cout<<"\nFailed to open the file";
-    _shopping_cart=new Shoppingcart(j.at("shoppingcart").get<Shoppingcart>());
+    fs::path load_cart = ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    fs::create_directories(load_cart.parent_path());
+    json jb;
+    if (!fs::exists(load_cart))
+        cout << "File not exist!";
+    ifstream readcart(load_cart);
+    if (!readcart.is_open())
+        cout << "\nFailed to open the file";
+    _shopping_cart = new Shoppingcart(jb.at("shoppingcart").get<Shoppingcart>());
     readcart.close();
 
-    cout<<"\nWelcome "<<_currentStudent->getname()<<"🤩";
+    cout << "\n✅Welcome " << _currentStudent->getname() << "🤩";
 }
 void StudentSession::SessionManager::save_session()
 {
-    fs::path session_path = ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
+    fs::path write_student = ConfigPaths::instance().j_reservations(nullptr) / (to_string(_studentID) + ".json");
+    fs::create_directories(write_student.parent_path());
     json j;
-    ofstream writestu(session_path);
+    ofstream writestu(write_student);
     if (!writestu.is_open())
-        cout<<"\nFailed to open the file";
+        cout << "\nFailed to open the file";
 
-    j["student"]=*_currentStudent;
-    writestu<< j.dump(4);
+    j["student"] = *_currentStudent;
+    writestu << j.dump(4);
     writestu.close();
 
-    fs::path session_path = ConfigPaths::instance().j_reservations(_currentStudent);
-    json j;
-    ofstream writereserves(session_path);
+    fs::path write_reservations = ConfigPaths::instance().j_reservations(_currentStudent);
+    fs::create_directories(write_reservations.parent_path());
+    json ja;
+    ofstream writereserves(write_reservations);
     if (!writereserves.is_open())
-        cout<<"\nFailed to open the file";
+        cout << "\nFailed to open the file";
 
-    j["reservation"]=_currentStudent->getreserves();
-    writereserves<< j.dump(4);
+    ja["reservation"] = _currentStudent->getreserves();
+    writereserves << ja.dump(4);
     writereserves.close();
-    
-    fs::path session_path = ConfigPaths::instance().j_shoppingcart(_currentStudent);
-    json j;
-    ofstream writecart(session_path);
+
+    fs::path write_cart = ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    fs::create_directories(write_cart.parent_path());
+    json jb;
+    ofstream writecart(write_cart);
     if (!writecart.is_open())
-        cout<<"\nFailed to open the file";
+        cout << "\nFailed to open the file";
     j["shoppingcart"] = *_shopping_cart;
 
-    writecart << j.dump(4);
+    writecart << jb.dump(4);
     writecart.close();
-
 }
 void StudentSession::SessionManager::login(string studentid, string pass)
 {
-    fs::path loginpath=ConfigPaths::instance().j_reservations(nullptr)/(studentid+".json");
+    fs::path loginpath = ConfigPaths::instance().j_reservations(nullptr) / (studentid + ".json");
+    fs::create_directories(loginpath.parent_path());
 
     if (fs::exists(loginpath))
     {
-        if(_currentStudent->checkPassword(pass))
+        if (_currentStudent->checkPassword(pass))
         {
             load_session();
-            cout<<"\nLogin successful";
+            cout << "\nLogin successful";
             return;
         }
         else
@@ -750,14 +889,16 @@ void StudentSession::SessionManager::login(string studentid, string pass)
             throw runtime_error("Incorrect password!");
         }
     }
-    
-    fs::path csvfile=ConfigPaths::instance().getc_student();
+
+    fs::path csvfile = ConfigPaths::instance().getc_student();
+    fs::create_directories(csvfile.parent_path());
     ifstream file(csvfile);
     if (!file.is_open())
         throw runtime_error("Failed to open the CSV file.");
 
     string line;
-    while (getline(file, line)) {
+    while (getline(file, line))
+    {
         istringstream ss(line);
         string stuid, name, lastname, hashedpass, email, phone;
 
@@ -767,10 +908,10 @@ void StudentSession::SessionManager::login(string studentid, string pass)
         getline(ss, hashedpass, ',');
         getline(ss, email, ',');
         getline(ss, phone, ',');
-        
 
-        if (stuid == studentid) {
-            _currentStudent = new Student(stoi(studentid), name, lastname, hashedpass,stuid, email, phone,0.00,true);
+        if (stuid == studentid)
+        {
+            _currentStudent = new Student(stoi(studentid), name, lastname, hashedpass, stuid, email, phone, 0.00, true);
             _currentStudent->setPassword(pass);
             _shopping_cart = new Shoppingcart();
             _studentID = stoi(studentid);
@@ -785,303 +926,355 @@ void StudentSession::SessionManager::login(string studentid, string pass)
 
 void StudentSession::SessionManager::logout()
 {
-    fs::path logoutpath=ConfigPaths::instance().j_reservations(nullptr)/(_currentStudent->getstudentid()+".json");
+    fs::path logout_student = ConfigPaths::instance().j_reservations(nullptr) / (to_string(_studentID) + ".json");
+    fs::create_directories(logout_student.parent_path());
     json j;
 
-    if(fs::exists(logoutpath))
-        fs::remove(logoutpath);
-    ofstream upstu(logoutpath);
-    if(!upstu.is_open())
-        cout<<"\nUnable to open the file for logging out.";
-    j["student"]= *_currentStudent;
-    upstu<<j.dump(4);
+    if (fs::exists(logout_student))
+        fs::remove(logout_student);
+    ofstream upstu(logout_student);
+    if (!upstu.is_open())
+        cout << "\nUnable to open the file for logging out.";
+    j["student"] = *_currentStudent;
+    upstu << j.dump(4);
     upstu.close();
 
-    fs::path logoutpath=ConfigPaths::instance().j_reservations(_currentStudent);
-    json j;
+    fs::path logout_reservations = ConfigPaths::instance().j_reservations(_currentStudent);
+    fs::create_directories(logout_reservations.parent_path());
+    json ja;
 
-    if(fs::exists(logoutpath))
-        fs::remove(logoutpath);
-    ofstream upreserves(logoutpath);
-    if(!upreserves.is_open())
-        cout<<"\nUnable to open the file for logging out.";
-    j["reservation"]=_currentStudent->getreserves();
-    upreserves<<j.dump(4);
+    if (fs::exists(logout_reservations))
+        fs::remove(logout_reservations);
+    ofstream upreserves(logout_reservations);
+    if (!upreserves.is_open())
+        cout << "\nUnable to open the file for logging out.";
+    j["reservation"] = _currentStudent->getreserves();
+    upreserves << ja.dump(4);
     upreserves.close();
 
-    fs::path logoutpath=ConfigPaths::instance().j_shoppingcart(_currentStudent);
-    json j;
+    fs::path logout_cart = ConfigPaths::instance().j_shoppingcart(_currentStudent);
+    fs::create_directories(logout_cart.parent_path());
+    json jb;
 
-    if(fs::exists(logoutpath))
-        fs::remove(logoutpath);
-    ofstream upcart(logoutpath);
-    if(!upcart.is_open())
-        cout<<"\nUnable to open the file for logging out.";
-    j["shoppingcart"]=*_shopping_cart;
-    upcart<<j.dump(4);
+    if (fs::exists(logout_cart))
+        fs::remove(logout_cart);
+    ofstream upcart(logout_cart);
+    if (!upcart.is_open())
+        cout << "\nUnable to open the file for logging out.";
+    jb["shoppingcart"] = *_shopping_cart;
+    upcart << jb.dump(4);
     upcart.close();
 
     delete _currentStudent;
-    _currentStudent=nullptr;
+    _currentStudent = nullptr;
     delete _shopping_cart;
-    _shopping_cart=nullptr;
+    _shopping_cart = nullptr;
 
-    cout<<"\nBye👋🏻.comeback soon.";
+    cout << "\nBye.👋 comeback soon.";
 }
-//AdminSession
-AdminSession::SessionManager::SessionManager(Admin *currentadmin,int adminid)
+// AdminSession
+AdminSession::SessionManager::SessionManager(Admin *currentadmin, int adminid)
 {
-    _currentAdmin=currentadmin;
-    _adminID=adminid;
+    _currentAdmin = currentadmin;
+    _adminID = adminid;
 }
 void AdminSession::SessionManager::load_session()
 {
-    fs::path adminload=ConfigPaths::instance().adminpath(nullptr)/(_adminID+".json");
-    ifstream load (adminload);
+    fs::path adminload = ConfigPaths::instance().adminpath(_currentAdmin);
+    fs::create_directories(adminload.parent_path());
+
+    ifstream load(adminload);
     if (!load.is_open())
         return;
 
     json j;
-    load>>j;
-    load.close();  
-    
-    _currentAdmin=new Admin(j["Admin"]);
+    load >> j;
+    load.close();
+
+    _currentAdmin = new Admin(j["admin"]);
+    _adminID = j["admin_ID"];
     _createdat = j["created_at"];
     _lasttimeLogin = j["last_login"];
-    _status = Authenticated;
+    _status = j["status"];
+
+    cout << "Welcome" << _currentAdmin->getname() << "(admin 👩🏻‍💻)";
 }
 void AdminSession::SessionManager::save_session()
 {
-    if(_currentAdmin==nullptr){
-        cout<<"No admin to save.";
-        return;}
-    json j;
-    j["Admin"]=*_currentAdmin;
-    j["created_at"]=_createdat;
-    j["last_login"]=_lasttimeLogin;
-
-    fs::path saveadmin=ConfigPaths::instance().adminpath(nullptr)/(getadminid()+".json");
-    ofstream file(saveadmin);
-    if (!file.is_open()){
-        cout<<"Unable to open file.";
+    if (_currentAdmin == nullptr)
+    {
+        cout << "No admin to save.";
         return;
     }
-    file<<j.dump(4);
+    json j;
+    j["admin"] = *getcurrentAdmin();
+    j["admin_ID"] = getadminid();
+    j["created_at"] = getcraetedat();
+    j["last_login"] = getlasttimelogin();
+    j["satats"] = getstatus();
+
+    fs::path saveadmin = ConfigPaths::instance().adminpath(_currentAdmin);
+    fs::create_directories(saveadmin.parent_path());
+
+    ofstream file(saveadmin);
+    if (!file.is_open())
+    {
+        cout << "Unable to open file.";
+        return;
+    }
+    file << j.dump(4);
     file.close();
 }
 void AdminSession::SessionManager::login(string userid, string pass)
 {
-    fs::path loginadmin=ConfigPaths::instance().adminpath(nullptr)/(userid+".json");
-    if(fs::exists(loginadmin)){
-        cout<<"Admin not found!";
-        return;}
-    ifstream login (loginadmin);
-    if(!login.is_open())
+    fs::path loginadmin = ConfigPaths::instance().adminpath(nullptr) / (userid + ".json");
+
+    ifstream login(loginadmin);
+    if (!login.is_open())
     {
-        cout<<"Failed to open Admin file";
+        cout << "Failed to open Admin file\n";
         return;
-    }    
+    }
+
+    if (login.peek() == ifstream::traits_type::eof())
+    {
+        cout << "Admin file is empty!\n";
+        login.close();
+        return;
+    }
 
     json j;
-    login>>j;
+    login >> j;
     login.close();
 
     User temp;
     j["admin"].get_to(temp);
 
-    if(!temp.checkPassword(pass))
-        __throw_runtime_error("Incorrect password!");
-    
-    _adminID=temp.getuserid();
-    _currentAdmin=new Admin(temp); 
-    _createdat=j["created_at"];
-    _lasttimeLogin=time(nullptr);
-    _status=Authenticated;
-    
-    save_session();
-    cout<<"Welcome"<<_currentAdmin->getname()<<"(admin 👩🏻‍💻)";
+    if (!temp.checkPassword(pass))
+    {
+        throw runtime_error("Incorrect password!");
+    }
 
+    _adminID = temp.getuserid();
+    _currentAdmin = new Admin(temp);
+    _createdat = j.value("created_at", time(0));
+    _lasttimeLogin = time(0);
+    _status = Authenticated;
+
+    save_session();
+    cout << "✅ Welcome " << _currentAdmin->getname() << " (admin 👩🏻‍💻)" << endl;
 }
 void AdminSession::SessionManager::logout()
 {
-    fs::path outadmin =ConfigPaths::instance().adminpath(nullptr)/(getadminid()+".json");
-    if(fs::exists(outadmin))
-       fs::remove(outadmin);
+    if (_currentAdmin == nullptr)
+    {
+        cout << "Error: Admin is null, cannot logout." << endl;
+        return;
+    }
+    fs::path outadmin = ConfigPaths::instance().adminpath(_currentAdmin);
+    if (!fs::exists(outadmin))
+    {
+        cout << "Admin file doesn't exist.\n";
+        return;
+    }
+
+    json j;
+    j["admin"] = *getcurrentAdmin();
+    j["admin_ID"] = getadminid();
+    j["las_login"] = getlasttimelogin();
+    j["created_at"] = getcraetedat();
+    j["status"] = _status;
 
     ofstream upadmin(outadmin);
-    if(!upadmin.is_open())
-       cout<<"Unable to open the file for logout";
-    
-    json j;   
-    j["Admin"]=*_currentAdmin;
-    j["created_at"]=_createdat;
-    j["las_login"]=_lasttimeLogin;
-    
-    cout<<"\nBye.Come back soon.👋🏻😃";      
+    if (!upadmin.is_open())
+    {
+        cout << "Unable to open the file for logout\n";
+        return;
+    }
+
+    upadmin << j;
+    upadmin.close();
+
+    cout << "\nBye.👋 Come back soon.";
 }
 bool AdminSession::SessionManager::sign_in()
 {
-    string name,lastname,pass;
-    int id;
+    string name, lastname, pass;
+    long long id;
     User newuser;
 
-    if (IsThereAanyAadmin()){
-        cout<<"Already an Admin exists.";
+    if (IsThereAanyAadmin())
+    {
+        cout << "Already an Admin exists.";
         return false;
     }
-    cout<<"\n Sign in as an Admin:";
-    cout<<"name: ";
     cin.ignore();
-    getline(cin,name);
+    cout << "\n.... Sign in as an Admin .....";
+    cout << "\nname: ";
+    getline(cin, name);
     newuser.setname(name);
 
-    cout<<"\nlastname: ";
-    cin.ignore();
-    getline(cin,lastname);
+    cout << "lastname: ";
+    getline(cin, lastname);
     newuser.setlastname(lastname);
 
-    cout<<"\nPassword: (enter at least 8character letters and sings included.)";
-    cin.ignore();
-    getline(cin,pass);
+    cout << "Password: (enter at least 8character letters and sings included.)";
+    getline(cin, pass);
     newuser.setPassword(pass);
-    cout<<"Id: ";
-    cin>>id;
-    cin.ignore();
+
+    cout << "Id: ";
+    cin >> id;
+    cout << "id. " << id;
     newuser.setuserid(id);
 
-   SessionManager::instance()._currentAdmin=new Admin(newuser);
-   SessionManager::instance()._adminID=id;
-   SessionManager::instance()._lasttimeLogin=time(nullptr);
-   SessionManager::instance()._status=Authenticated;
+    AdminSession::SessionManager::instance()._currentAdmin = new Admin(newuser);
+    AdminSession::SessionManager::instance()._adminID = id;
+    AdminSession::SessionManager::instance()._lasttimeLogin = time(0);
+    AdminSession::SessionManager::instance()._createdat = time(0);
+    AdminSession::SessionManager::instance()._status = Authenticated;
 
-   SessionManager::instance().save_session();
-   cout<<"Signed in successfully.";
-   return true;
+    AdminSession::SessionManager::instance().save_session();
+    cout << "\nSigned in successfully.";
+    return true;
 }
 bool AdminSession::SessionManager::IsThereAanyAadmin()
 {
-    fs::path isthere=ConfigPaths::instance().adminpath(nullptr);
-    return fs::exists(isthere)&& !fs::is_empty(isthere);
+    fs::path isthere = ConfigPaths::instance().adminpath(nullptr);
+    return (fs::exists(isthere) && !fs::is_empty(isthere));
 }
-AdminSession::SessionManager& AdminSession::SessionManager::instance() {
+AdminSession::SessionManager &AdminSession::SessionManager::instance()
+{
     static SessionManager _adminmanager;
     return _adminmanager;
 }
-//adminpanel
+// adminpanel
 void AdminPanel::chooseCsvFile(fs::path path)
-{}
+{
+    cout << "IDK❌";
+}
 void AdminPanel::displayAllMeals()
 {
     vector<Meal> dismeal;
-    json jmeal=json::array();
-    fs::path dmeal=ConfigPaths::instance().getmeal();
-    ifstream readmeal(dmeal);
-    if(!readmeal.is_open())
-        cout<<"\nUnable to open file to dispaly meals!";
-    else
-        readmeal>>jmeal;
-        readmeal.close();
-        for(int i=0;i<jmeal.size();++i)
-            dismeal.push_back(jmeal[i]);
-        
-        for(int i=0;i<dismeal.size();++i){
-            dismeal[i].print();
-            cout<<"\n-----------------------------\n";}     
+    json jmeal = json::array();
+    fs::path dmeal = ConfigPaths::instance().getmeal();
+    fs::create_directories(dmeal.parent_path());
 
+    ifstream readmeal(dmeal);
+    if (!readmeal.is_open())
+        cout << "\nUnable to open file to dispaly meals!";
+    else
+        readmeal >> jmeal;
+    readmeal.close();
+    for (int i = 0; i < jmeal.size(); ++i)
+        dismeal.push_back(jmeal[i]);
+
+    for (int i = 0; i < dismeal.size(); ++i)
+    {
+        dismeal[i].print();
+        cout << "\n-----------------------------\n";
+    }
 }
 void AdminPanel::displayAllDiningHalls()
 {
     vector<DiningHall> dishall;
-    fs::path dhall=ConfigPaths::instance().gethall();
-    json jhall=json::array();
+    fs::path dhall = ConfigPaths::instance().gethall();
+    fs::create_directories(dhall.parent_path());
+
+    json jhall = json::array();
     ifstream readhall(dhall);
-    if(!readhall.is_open())
-        cout<<"Unable to open the file to display Dininghalls!";
+    if (!readhall.is_open())
+        cout << "Unable to open the file to display Dininghalls!";
     else
-        readhall>>jhall;
-        readhall.close();
-        for(int i=0;i<jhall.size();++i)
-            dishall.push_back(jhall[i]);
-        for(int i=0;i<dishall.size();++i)
-            dishall[i].print();
-            cout<<"\n--------------------------------\n";        
+        readhall >> jhall;
+    readhall.close();
+    for (int i = 0; i < jhall.size(); ++i)
+        dishall.push_back(jhall[i]);
+    for (int i = 0; i < dishall.size(); ++i)
+    {
+        dishall[i].print();
+        cout << "\n--------------------------------\n";
+    }
 }
 void AdminPanel::addNewMealIntractive()
 {
-    string name;int id;float price;
-    vector<string>sitem;
+    string name;
+    int id;
+    float price;
+    vector<string> sitem;
     int ans;
-    string tempans;
-    Meal meal;
-    
-    cout<<"\nEnter the day of the week: ";
-    cin.ignore();
-    getline(cin,tempans);
-    if(tempans=="Saturday"||tempans=="saturday");
-        meal.setreserveday(Saturday);
-    if(tempans=="Sunday"||tempans=="sunday")
-        meal.setreserveday(Sunday);
-    if(tempans=="Monday"||tempans=="monday")
-        meal.setreserveday(Monday);
-    if(tempans=="Tuesday"||tempans=="tuesday")
-        meal.setreserveday(Tuesday);
-    if(tempans=="Wednesday"||tempans=="wednesday")
-        meal.setreserveday(Wednesday);                   
+    char ch;
+    string tempans, *vec;
+    Meal *meal = new Meal();
 
-    cout<<"\nMeal type: ";
+    cout << "\nEnter the day of the week: ";
     cin.ignore();
-    getline(cin,tempans);
-    if(tempans=="Breakfast"||tempans=="breakfast")
-        meal.setmealtype(Breakfast);
-    if(tempans=="Lunch"||tempans=="lunch")
-        meal.setmealtype(Lunch);
-    if(tempans=="Dinner"||tempans=="dinner")
-        meal.setmealtype(Dinner);        
-    cout<<"\nEnter name: ";
-    cin.ignore();
-    getline(cin,name);
-    meal.setname(name);
-    cout<<"\nside items: ";
-    cin.ignore();
-    getline(cin,tempans);
-    sitem.push_back(tempans);
-    meal.setsideitems(sitem);
-    cout<<"\nPrice: ";
-    cin>>price;
-    meal.setprice(price);
-    cout<<"\nEnter meal ID:";
-    cin>>id;
-    meal.setmealid(id);
-    cout<<"\nIs active? y/n ";
-    cin>>ans;
-    if(ans=='y'||ans=='Y')
-        meal.setisactive(true);
-    else if (ans=='n'||ans=='N')
-        meal.setisactive(false);
-    
+    getline(cin, tempans);
+    if (tempans == "Saturday" || tempans == "saturday")
+        meal->setreserveday(Saturday);
+    if (tempans == "Sunday" || tempans == "sunday")
+        meal->setreserveday(Sunday);
+    if (tempans == "Monday" || tempans == "monday")
+        meal->setreserveday(Monday);
+    if (tempans == "Tuesday" || tempans == "tuesday")
+        meal->setreserveday(Tuesday);
+    if (tempans == "Wednesday" || tempans == "wednesday")
+        meal->setreserveday(Wednesday);
+
+    cout << "\nMeal type: ";
+    getline(cin, tempans);
+    if (tempans == "Breakfast" || tempans == "breakfast")
+        meal->setmealtype(Breakfast);
+    if (tempans == "Lunch" || tempans == "lunch")
+        meal->setmealtype(Lunch);
+    if (tempans == "Dinner" || tempans == "dinner")
+        meal->setmealtype(Dinner);
+    cout << "\nEnter name: ";
+    getline(cin, name);
+    meal->setname(name);
+    cout << "\nside items: ";
+    string side_item;
+    getline(cin, side_item);
+    sitem.push_back(side_item);
+    meal->setsideitems(sitem);
+    cout << "\nPrice: ";
+    cin >> price;
+    meal->setprice(price);
+    cout << "\nEnter meal ID:";
+    cin >> id;
+    meal->setmealid(id);
+    cout << "\nIs active? y/n ";
+    cin >> ch;
+    if (ch == 'y' || ch == 'Y')
+    {
+        meal->setisactive(true);
+    }
+    else if (ch == 'n' || ch == 'N')
+    {
+        meal->setisactive(false);
+    }
+
     Storage::instance().addmeal(meal);
 }
 void AdminPanel::addNewDiningHallIntractive()
 {
-    string name,add;
-    int id,capacity;
-    DiningHall dhall;
+    string name, add;
+    int id, capacity;
+    DiningHall *dhall = new DiningHall();
 
-    cout<<"\nEnter name: ";
+    cout << "\nEnter name: ";
     cin.ignore();
-    getline(cin,name);
-    dhall.setname(name);
-    cout<<"\nAddress: ";
-    cin.ignore();
-    getline(cin,add);
-    dhall.setadd(add);
-    cout<<"\nEnter hall ID: ";
-    cin>>id;
-    dhall.sethallid(id);
-    cout<<"\nCapacity: ";
-    cin>>capacity;
-    dhall.setcapacity(capacity);
-    
+    getline(cin, name);
+    dhall->setname(name);
+    cout << "\nAddress: ";
+    getline(cin, add);
+    dhall->setadd(add);
+    cout << "\nEnter hall ID: ";
+    cin >> id;
+    dhall->sethallid(id);
+    cout << "\nCapacity: ";
+    cin >> capacity;
+    dhall->setcapacity(capacity);
+
     Storage::instance().adddininghall(dhall);
 }
 void AdminPanel::removeMeal(int id)
@@ -1092,28 +1285,32 @@ void AdminPanel::mealAcitvation(int id, bool status)
 {
     Meal temp;
     json jmeal;
-    fs::path fmeal=ConfigPaths::instance().getmeal();
+    fs::path fmeal = ConfigPaths::instance().getmeal();
+    fs::create_directories(fmeal.parent_path());
+
     ifstream readmeaal(fmeal);
-    if(!readmeaal.is_open())
-        cout<<"\nUnable to open file to read meals info!";
+    if (!readmeaal.is_open())
+        cout << "\nUnable to open file to read meals info!";
     else
-        readmeaal>>jmeal;
-        readmeaal.close();
-        for(int i=0;i<jmeal.size();++i){
-            temp=jmeal[i].get<Meal>();
-            if(temp.getmealid()==id){
-               temp.setisactive(status);
-               jmeal[i]=temp;
-               break;
-            }
+        readmeaal >> jmeal;
+    readmeaal.close();
+    for (int i = 0; i < jmeal.size(); ++i)
+    {
+        temp = jmeal[i].get<Meal>();
+        if (temp.getmealid() == id)
+        {
+            temp.setisactive(status);
+            jmeal[i] = temp;
+            break;
         }
-        ofstream writemeal(fmeal);
-        if(!writemeal.is_open())
-            cout<<"\nUnable to open file to write meal info!";
-        else
-            writemeal<<jmeal.dump(4);
-            writemeal.close();
-    cout<<"\nMeal status is changed.";           
+    }
+    ofstream writemeal(fmeal);
+    if (!writemeal.is_open())
+        cout << "\nUnable to open file to write meal info!";
+    else
+        writemeal << jmeal.dump(4);
+    writemeal.close();
+    cout << "\nMeal status is changed.";
 }
 void AdminPanel::removeDiningHall(int id)
 {
@@ -1121,100 +1318,227 @@ void AdminPanel::removeDiningHall(int id)
 }
 void AdminPanel::showMenu()
 {
-    cout<<"\n---Admin panel 👩🏻‍💻---\n"
-        <<"1.Csv file 📄"
-        <<"2.Meal list"
-        <<"3.Dininghall list"
-        <<"4.Add meal"
-        <<"5.Add hall"
-        <<"6.remove meal"
-        <<"7.remove hall"
-        <<"8.exit";
+    cout << "\n---Admin panel 👩🏻‍💻---\n"
+         << "\n1.Csv file 📄"
+         << "\n2.Meal list"
+         << "\n3.Dininghall list"
+         << "\n4.Add meal"
+         << "\n5.Add hall"
+         << "\n6.remove meal"
+         << "\n7.remove hall"
+         << "\n8.exit" << endl;
 }
 void AdminPanel::action(int ans)
 {
+    fs::path temp;
     switch (ans)
     {
     case 1:
-       //chooseCsvFile();
-       break;
+        cout << "\nEnter path: ";
+        cin >> temp;
+        chooseCsvFile(temp);
+        break;
     case 2:
         displayAllMeals();
+        sleep(2);
+        system("clear");
         break;
     case 3:
         displayAllDiningHalls();
+        sleep(2);
+        system("clear");
         break;
     case 4:
         addNewMealIntractive();
+        sleep(2);
+        system("clear");
         break;
     case 5:
         addNewDiningHallIntractive();
+        sleep(2);
+        system("clear");
         break;
     case 6:
         int idm;
-        cout<<"\nEnter meal ID: ";
-        cin>>idm;
+        cout << "\nEnter meal ID: ";
+        cin >> idm;
         removeMeal(idm);
+        sleep(2);
+        system("clear");
         break;
-    case 7:                       
+    case 7:
         int idh;
-        cout<<"\nEnter hall ID: ";
-        cin>>idh;
+        cout << "\nEnter hall ID: ";
+        cin >> idh;
         removeDiningHall(idh);
+        sleep(2);
+        system("clear");
         break;
     case 8:
-        exit(0);    
+        cout << "\nBye.Come back soon.👋🏻😃";
+        exit(0);
+        break;
     default:
         break;
     }
 }
 
-//ConfigPaths
+// ConfigPaths
 ConfigPaths::ConfigPaths()
 {
-    Config="Configpath";
-    Json=Config/"Json";
-    Txt=Config/"Txt";
-    Csv=Config/"studentsCsvFile.csv";
-    j_student=Json/"students";
-    j_meals=Json/"meals.json";
-    j_dininghalls=Json/"dininghalls.json";
-    j_admin=Json/"admin";
-    t_log=Txt/"log";
-    log_students=t_log/"students_log.txt";
-    log_admin=t_log/"admin_logs.txt";
-    
-
+    Config = "Configpath";
+    Json = Config / "Json";
+    Txt = Config / "Txt";
+    Csv = Config / "studentsCsvFile.csv";
+    j_student = Json / "students";
+    j_meals = Json / "meals.json";
+    j_dininghalls = Json / "dininghalls.json";
+    j_admin = Json / "admin";
+    t_log = Txt / "log";
+    log_students = t_log / "students_log.txt";
+    log_admin = t_log / "admin_logs.txt";
 }
 ConfigPaths &ConfigPaths::instance()
 {
     static ConfigPaths instance;
     return instance;
 }
-fs::path ConfigPaths::j_reservations(Student *stu )
+fs::path ConfigPaths::j_reservations(Student *stu)
 {
     if (stu == nullptr)
-        return j_student/stu->getstudentid();
-    return j_student /(stu->getstudentid()+"/reservations.json");
+        return j_student;
+    return j_student / (stu->getstudentid() + "/reservations.json");
 }
-fs::path ConfigPaths::j_transactions(Student *stu )
+fs::path ConfigPaths::j_transactions(Student *stu)
 {
     if (stu == nullptr)
-        return j_student/stu->getstudentid();
-    return j_student /(stu->getstudentid()+"/transactions.json");
+        return j_student;
+    return j_student / (stu->getstudentid() + "/transactions.json");
 }
-fs::path ConfigPaths::j_shoppingcart(Student *stu )
+fs::path ConfigPaths::j_shoppingcart(Student *stu)
 {
     if (stu == nullptr)
-        return j_student/stu->getstudentid();
-    return j_student /(stu->getstudentid()+"/shoppingcart.json");
+        return j_student;
+    return j_student / (stu->getstudentid() + "/shoppingcart.json");
 }
 fs::path ConfigPaths::adminpath(Admin *admin)
 {
-    if(admin==nullptr)
-       return j_admin;
-    return j_admin/(admin->getuserid()+".json");   
+    if (admin == nullptr)
+        return j_admin;
+    return j_admin / (to_string(admin->getuserid()) + ".json");
 }
 
 int main()
-{}
+{
+    int mode;
+    string id, pass;
+    int ans;
+    cout << "\n.... Entrance .... " << "\n1.Student   2.Admin\n";
+    cin >> mode;
+    system("clear");
+
+    while (true)
+    {
+        switch (mode)
+        {
+        case 1:
+        {
+            cout << "\n1.Login   2.Sign in\n";
+            int choice;
+            cin >> choice;
+            system("clear");
+            cin.ignore();
+            if (choice == 1)
+            {
+                StudentSession::SessionManager::instance().load_session();
+                Panel psload(StudentSession::SessionManager::instance().getcurrentstudent(), StudentSession::SessionManager::instance().getshoppingcart());
+                while (true)
+                {
+                    int ans1;
+                    psload.showmenu();
+                    cin >> ans1;
+                    psload.action(ans1);
+                    system("clear");
+                }
+            }
+            else if (choice == 2)
+            {
+                cout << "\nStudent ID: ";
+                getline(cin, id);
+                cout << "\nPassword: ";
+                getline(cin, pass);
+                StudentSession::SessionManager::instance().login(id, pass);
+                Panel pslogin(StudentSession::SessionManager::instance().getcurrentstudent(), StudentSession::SessionManager::instance().getshoppingcart());
+                while (true)
+                {
+                    int ans2;
+                    pslogin.showmenu();
+                    cin >> ans2;
+                    pslogin.action(ans2);
+                    system("cleae");
+                }
+            }
+            break;
+        }
+
+        case 2:
+        {
+            cout << "\n1.Login   2.Sign in\n";
+            int choice;
+            cin >> choice;
+            system("clear");
+            cin.ignore();
+            if (choice == 2)
+            {
+                if (!AdminSession::SessionManager::instance().IsThereAanyAadmin())
+                {
+                    AdminSession::SessionManager::instance().sign_in();
+                    while (true)
+                    {
+                        AdminPanel pad;
+                        pad.showMenu();
+                        cin >> ans;
+                        pad.action(ans);
+                        system("clear");
+                    }
+                }
+                else
+                    cout << "\nAn admin already exist ! ";
+                    sleep(2);
+                    system("clear");
+            }
+            else if (choice == 1)
+            {
+                cin.ignore();
+                if (AdminSession::SessionManager::instance().IsThereAanyAadmin())
+                {
+                    cout << "\nAdmin ID: ";
+                    getline(cin, id);
+                    cout << "Password: ";
+                    getline(cin, pass);
+                }
+
+                AdminSession::SessionManager::instance().login(id, pass);
+                sleep(2);
+                system("clear");
+                while (true)
+                {
+                    AdminPanel pad;
+                    pad.showMenu();
+                    cin >> ans;
+                    pad.action(ans);
+                    system("clear");
+                }
+            }
+
+            break;
+        }
+
+        default:
+            cout << "\nWrong choice! try again...";
+            sleep(2);
+            system("clear");
+            break;
+        }
+    }
+}
