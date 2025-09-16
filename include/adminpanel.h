@@ -7,7 +7,7 @@ namespace fs=std::filesystem;
 class AdminPanel
 {
     public:
-    void chooseCsvFile(fs::path);
+    void chooseCsvFile();
     void displayAllMeals();
     void displayAllDiningHalls();
     void addNewMealIntractive();

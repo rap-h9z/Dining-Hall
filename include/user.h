@@ -21,14 +21,7 @@ class User
     virtual void getType();
 
     //setters
-    void setuserid(long long userid)
-    {
-       if (userid>=1000000)
-          _user_ID=userid;
-        else
-            throw runtime_error("User ID must be at least 8 digits.");  
-       
-    }
+    void setuserid(long long userid){_user_ID=userid;}
     void setname(string name){_name=name;}
     void setlastname(string lastname){_last_name=lastname;}
     void sethashedpass(string hashedpass){_hashedpassword=hashedpass;}

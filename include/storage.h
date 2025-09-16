@@ -8,9 +8,9 @@ class Storage
 {
    int _mealIDcounter;
    int _dininghallIDcounter;
-   vector<Meal>allmeals;
+   vector<Meal> allmeals;
    vector<DiningHall>alldininghalls;
-   Storage(): _mealIDcounter(0), _dininghallIDcounter(0) {}
+   Storage();
    public:
    Storage(const Storage &)=delete;
    Storage &operator=(const Storage &)=delete;

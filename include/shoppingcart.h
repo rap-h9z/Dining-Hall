@@ -13,10 +13,11 @@ class Shoppingcart
     vector<Reservation> _reservations;
 
     public:
-    Transaction confirm(Student &student);
-    void addreservation(Reservation reservation,Student &student);
+    Shoppingcart() = default;
+    Transaction confirm(float total,Student &student);
+    void addreservation(vector<Reservation> reservation,Student &student);
     void removereservation(int ID,Student &student);
-    void viewshoppingcartitems();
+    void viewshoppingcartitems(Student *stu);
     void clear();
     void setreservations(const vector<Reservation>& reservations) { _reservations = reservations;}
     vector<Reservation> getreservations()const{return _reservations;}
@@ -26,13 +27,16 @@ namespace nlohmann {
     template <>
     struct adl_serializer<Shoppingcart> {
         static void to_json(json& j, const Shoppingcart& cart) {
-            j = json{{"reservations", cart.getreservations()}};
+            j =cart.getreservations();
         }
 
         static void from_json(const json& j, Shoppingcart& cart) {
-            vector<Reservation> temp;
-            j.at("reservations").get_to(temp);
-            cart.setreservations(temp);
+            cart.clear();
+            vector<Reservation> item;
+            for(int i=0;i<j.size();++i){
+                item.push_back(j[i].get<Reservation>());
+            }
+            cart.setreservations(item);
         }
     };
 }

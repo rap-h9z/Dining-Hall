@@ -40,7 +40,7 @@ class SessionManager:protected SessionBase
 {
     Student *_currentStudent;
     Shoppingcart *_shopping_cart;
-    int _studentID;
+    long long _studentID;
     SessionManager();
     SessionManager(const SessionManager&) = delete;
     SessionManager& operator=(const SessionManager&) = delete;
@@ -62,7 +62,7 @@ class SessionManager:protected SessionBase
     SessionStatus getstatus()const{return _status;}
     Student *getcurrentstudent()const{return _currentStudent;}
     Shoppingcart *getshoppingcart()const{return _shopping_cart;}
-    int getstudentid()const{return _studentID;}
+    long long getstudentid()const{return _studentID;}
 
 };
 }

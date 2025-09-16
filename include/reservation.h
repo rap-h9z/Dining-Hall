@@ -9,6 +9,12 @@ using namespace std;
 using json=nlohmann::json;
 
 enum RStatus{Success,Cancelled,Failed,Not_Paid};
+NLOHMANN_JSON_SERIALIZE_ENUM(RStatus, {
+    {Success, "Success"},
+    {Cancelled, "Camcelled"},
+    {Failed, "Failed"},
+    {Not_Paid,"Not_paid"}
+})
 
 class Reservation
 {
@@ -18,14 +24,14 @@ class Reservation
     RStatus _rstatus;
     time_t _created_at;
     public:
-    Reservation(int reservatinid=1,RStatus rstatus=Failed,time_t createtime=time(nullptr),DiningHall *dininghall=nullptr,Meal *meal=nullptr);
+    Reservation(int reservatinid=1,RStatus rstatus=Not_Paid,time_t createtime=time(nullptr),DiningHall *dininghall=nullptr,Meal *meal=nullptr);
     void print()const;
     bool cancel();
 
     //setters()
     void setreserveid(int reservationid){_reservation_id=reservationid;}
-    void setdininghall(DiningHall dhall){_dHall=&dhall;}
-    void setmeal(Meal meal){_meal=&meal;}
+    void setdininghall(DiningHall *dhall){_dHall=dhall;}
+    void setmeal(Meal *meal){_meal=meal;}
     void setrstatus(RStatus rstatus){_rstatus=rstatus;}
     void setcareatedat(time_t createdat)
     {
@@ -44,19 +50,20 @@ namespace nlohmann {
     template <>
     struct adl_serializer<Reservation> {
         static void to_json(json& j, const Reservation& r) {
-            j = json{{"reservation"},
+            j = json{
                      {"reservation_id", r.getreserveid()},
-                     {"dining_hall", r.getdininghall().getname()},
-                     {"meal", r.getmeal().getname()},
+                     {"dining_hall", r.getdininghall()},
+                     {"meal", r.getmeal()},
                      {"status", r.getrstatus()},
-                     {"created_at", r.getcreatedat()}};
+                     {"created_at", r.getcreatedat()}
+                    };
         }
 
         static void from_json(const json& j, Reservation& r) {
             r.setreserveid(j.at("reservation_id").get<int>());
-            r.setdininghall(DiningHall(j.at("dining_hall").get<string>()));
-            r.setmeal(Meal(j.at("meal").get<string>()));
-            r.setrstatus(static_cast<RStatus>(j.at("status").get<int>()));
+            r.setdininghall(new DiningHall(j.at("dining_hall").get<DiningHall>()));
+            r.setmeal(new Meal(j.at("meal").get<Meal>()));
+            r.setrstatus(j.at("status").get<RStatus>());
             r.setcareatedat(j.at("created_at").get<time_t>());
         }
     };
